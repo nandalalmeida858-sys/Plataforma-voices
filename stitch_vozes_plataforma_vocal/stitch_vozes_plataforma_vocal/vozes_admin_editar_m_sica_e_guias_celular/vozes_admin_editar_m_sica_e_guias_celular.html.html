@@ -1,0 +1,299 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vozes — Editar Música (Admin)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D0BCFF',
+        'on-primary': '#3C0091',
+        'primary-container': '#A078FF',
+        'on-primary-container': '#14003B',
+        'secondary': '#D0BCFF',
+        'on-secondary': '#372464',
+        'secondary-container': '#513E7F',
+        'on-secondary-container': '#C3ADF7',
+        'tertiary': '#FFB869',
+        'on-tertiary': '#482900',
+        'tertiary-container': '#CA801E',
+        'on-tertiary-container': '#190B00',
+        'success': '#6EE7B7',
+        'on-success': '#022C22',
+        'warning': '#FCD34D',
+        'on-warning': '#422006',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#15121B',
+        'on-background': '#E7E0ED',
+        'surface': '#15121B',
+        'surface-dim': '#15121B',
+        'surface-bright': '#3B3742',
+        'surface-container-lowest': '#0F0D15',
+        'surface-container-low': '#1D1A23',
+        'surface-container': '#211E27',
+        'surface-container-high': '#2C2832',
+        'surface-container-highest': '#37333D',
+        'on-surface': '#E7E0ED',
+        'surface-variant': '#494454',
+        'on-surface-variant': '#CBC3D7',
+        'outline': '#958EA0',
+        'outline-variant': '#494454',
+        'inverse-surface': '#E7E0ED',
+        'inverse-on-surface': '#322F39',
+        'inverse-primary': '#6D3BD7',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '140ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Cabeçalho protegido da Área Administrativa -->
+    <header class="bg-surface-container-lowest border-b border-outline-variant/40 px-5 py-4 sticky top-0 z-20">
+      <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <a href="../admin-musicas/AdminMusicas.html" class="inline-flex items-center gap-2 min-h-11 px-3 py-2 rounded-md bg-surface-container text-on-surface hover:bg-surface-container-high font-label text-label-md">
+          <span class="material-symbols-outlined text-xl" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-md">Voltar à lista</span>
+        </a>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm px-3 py-1 rounded-full bg-surface-container text-tertiary border border-outline-variant/40">
+          Área Administrativa
+        </span>
+      </div>
+    </header>
+
+    <main class="w-full max-w-4xl mx-auto px-5 py-6 flex flex-col gap-6">
+      <section class="flex flex-col gap-1">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-md lg:text-headline-lg text-on-surface">
+          Editar música e guias
+        </h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+          Envie apenas arquivos de áudio autorizados pela igreja (MP3 ou WAV).
+        </p>
+      </section>
+
+      <!-- Dados da música -->
+      <section aria-labelledby="song-info-heading" class="bg-surface-container-low rounded-lg p-5 border border-outline-variant/40 flex flex-col gap-4">
+        <h2 id="song-info-heading" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">
+          Informações da música
+        </h2>
+
+        <label class="flex flex-col gap-2">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Título da música</span>
+          <input type="text" value="Bondade de Deus" class="w-full min-h-12 px-4 py-3 rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-body-lg focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+        </label>
+
+        <label class="flex flex-col gap-2">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Intérprete ou versão</span>
+          <input type="text" value="Isaías Saad · Versão Oficial" class="w-full min-h-12 px-4 py-3 rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-body-lg focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+        </label>
+
+        <div class="grid grid-cols-2 gap-4">
+          <label class="flex flex-col gap-2">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Tom original</span>
+            <input type="text" value="G" class="w-full min-h-12 px-4 py-3 rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-body-lg focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          </label>
+          <label class="flex flex-col gap-2">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">BPM (andamento)</span>
+            <input type="number" value="63" class="w-full min-h-12 px-4 py-3 rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-body-lg tabular-nums focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          </label>
+        </div>
+
+        <label class="flex flex-col gap-2">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Letra</span>
+          <textarea rows="5" class="w-full p-4 rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">[Estrofe 1]
+Te amo, Deus, Tua graça nunca falha
+Todos os dias eu estou em Tuas mãos
+
+[Refrão]
+És fiel em todo tempo
+Em todo tempo Tu és tão, tão bom</textarea>
+        </label>
+      </section>
+
+      <!-- Envio de Áudio Principal e Guias Vocais -->
+      <section aria-labelledby="audio-uploads-heading" class="bg-surface-container-low rounded-lg p-5 border border-outline-variant/40 flex flex-col gap-5">
+        <div class="flex flex-col gap-1">
+          <h2 id="audio-uploads-heading" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">
+            Áudio principal e guias vocais
+          </h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+            Envie o áudio base e arquivos separados para cada voz com nomes claros.
+          </p>
+        </div>
+
+        <!-- Áudio Principal (enviado com sucesso) -->
+        <div class="bg-surface-container rounded-md p-4 border border-outline-variant/50 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex flex-col">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Áudio principal (Ouvir todas)</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">bondade_de_deus_completo.mp3</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-1 rounded-full bg-success text-on-success shrink-0">Enviado ✓</span>
+          </div>
+          <button type="button" onclick="simulateUploadProgress()" class="inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2 rounded-md bg-surface-container-high text-on-surface border border-outline-variant hover:border-primary font-label text-label-md">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">swap_horiz</span>
+            <span data-design-text-token="label-md">Substituir arquivo</span>
+          </button>
+        </div>
+
+        <!-- Guia 1: Ministro -->
+        <div class="bg-surface-container rounded-md p-4 border border-outline-variant/50 flex flex-col gap-3">
+          <label class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Nome da guia vocal</span>
+            <input type="text" value="Ministro" class="w-full min-h-11 px-3 py-2 rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-body-md">
+          </label>
+          <div class="flex items-center justify-between gap-2">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">guia_ministro.mp3</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-0.5 rounded-full bg-success text-on-success">Enviado ✓</span>
+          </div>
+          <button type="button" class="inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2 rounded-md bg-surface-container-high text-on-surface border border-outline-variant hover:border-primary font-label text-label-md">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">swap_horiz</span>
+            <span data-design-text-token="label-md">Substituir arquivo</span>
+          </button>
+        </div>
+
+        <!-- Guia 2: Voz 1 (demonstrando progresso de envio) -->
+        <div class="bg-surface-container rounded-md p-4 border border-primary/50 flex flex-col gap-3">
+          <label class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Nome da guia vocal</span>
+            <input type="text" value="Voz 1" class="w-full min-h-11 px-3 py-2 rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-body-md">
+          </label>
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Enviando guia_voz_1.mp3...</span>
+              <span id="upload-pct" data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tabular-nums">65%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-surface-container-high overflow-hidden">
+              <div id="upload-bar" class="h-full bg-primary rounded-full w-2/3"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Guia 3: Voz 2 (demonstrando erro claro de envio) -->
+        <div class="bg-surface-container rounded-md p-4 border border-error/50 flex flex-col gap-3">
+          <label class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Nome da guia vocal</span>
+            <input type="text" value="Voz 2" class="w-full min-h-11 px-3 py-2 rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-body-md">
+          </label>
+          <div class="rounded-md bg-error-container p-3 flex items-start gap-2.5" role="alert">
+            <span class="material-symbols-outlined text-xl text-on-error-container shrink-0" aria-hidden="true">error</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-error-container">
+              Não foi possível enviar o arquivo. Verifique se está em MP3 ou WAV e tente novamente.
+            </p>
+          </div>
+          <button type="button" class="inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2 rounded-md bg-primary text-on-primary font-label text-label-md">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">upload_file</span>
+            <span data-design-text-token="label-md">Escolher arquivo novamente</span>
+          </button>
+        </div>
+
+        <button type="button" class="inline-flex items-center justify-center gap-2 min-h-12 px-4 py-3 rounded-md bg-surface-container-high text-on-surface border border-outline-variant hover:border-primary font-label text-label-lg">
+          <span class="material-symbols-outlined text-xl" aria-hidden="true">add</span>
+          <span data-design-text-token="label-lg">Adicionar outra guia vocal</span>
+        </button>
+      </section>
+
+      <!-- Mensagem de sucesso ao salvar -->
+      <div id="save-success-banner" class="hidden rounded-md bg-success p-4 items-center gap-3 text-on-success" role="status">
+        <span class="material-symbols-outlined text-2xl shrink-0" aria-hidden="true">check_circle</span>
+        <span data-design-text-token="title-md" class="font-title text-title-md">Alterações salvas com sucesso!</span>
+      </div>
+
+      <!-- Botão Salvar -->
+      <div class="flex flex-col sm:flex-row gap-3 pb-8">
+        <button type="button" onclick="saveSong()" class="inline-flex items-center justify-center gap-2 min-h-12 flex-1 px-6 py-3 rounded-md bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-xl" aria-hidden="true">save</span>
+          <span data-design-text-token="label-lg">Salvar alterações</span>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function saveSong() {
+      var banner = document.getElementById('save-success-banner');
+      banner.classList.remove('hidden');
+      banner.classList.add('flex');
+    }
+    function simulateUploadProgress() {
+      document.getElementById('upload-pct').textContent = '100%';
+      document.getElementById('upload-bar').className = 'h-full bg-success rounded-full w-full';
+    }
+  </script>
+
+
+</body></html>

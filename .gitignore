@@ -1,0 +1,16 @@
+# Dependências e build
+node_modules
+dist
+dist-ssr
+*.local
+
+# Variáveis de ambiente com segredos reais (nunca enviar ao repositório)
+.env
+.env.*
+!.env.example
+
+# Logs e editor
+*.log
+.DS_Store
+.vscode/*
+!.vscode/extensions.json

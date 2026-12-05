@@ -1,0 +1,318 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================================
+   Tokens semânticos Vozes — Tema Claro (padrão quando OS preferir claro)
+   ============================================================================ */
+:root {
+  color-scheme: light;
+
+  --vozes-primary: #5B2CC9;
+  --vozes-on-primary: #FFFFFF;
+  --vozes-primary-container: #451CA8;
+  --vozes-on-primary-container: #FFFFFF;
+
+  --vozes-secondary: #5B2CC9;
+  --vozes-on-secondary: #FFFFFF;
+  --vozes-secondary-container: #E6DCFF;
+  --vozes-on-secondary-container: #2B1266;
+
+  --vozes-tertiary: #B45309;
+  --vozes-on-tertiary: #FFFFFF;
+  --vozes-tertiary-container: #FDE6CC;
+  --vozes-on-tertiary-container: #451E00;
+
+  --vozes-electric: #2563EB;
+  --vozes-lilac: #7C4DFF;
+
+  --vozes-success: #0F766E;
+  --vozes-on-success: #FFFFFF;
+  --vozes-warning: #B45309;
+  --vozes-on-warning: #FFFFFF;
+  --vozes-error: #B3261E;
+  --vozes-on-error: #FFFFFF;
+  --vozes-error-container: #FEE4E2;
+  --vozes-on-error-container: #7A1B14;
+
+  --vozes-background: #F7F5FC;
+  --vozes-on-background: #191524;
+  --vozes-surface: #F7F5FC;
+  --vozes-surface-dim: #EFEBF8;
+  --vozes-surface-bright: #FFFFFF;
+  --vozes-surface-container-lowest: #FFFFFF;
+  --vozes-surface-container-low: #F1ECF9;
+  --vozes-surface-container: #EAE3F6;
+  --vozes-surface-container-high: #E2D9F0;
+  --vozes-surface-container-highest: #D7CCE9;
+  --vozes-on-surface: #191524;
+  --vozes-surface-variant: #E2D9F0;
+  --vozes-on-surface-variant: #4B435E;
+  --vozes-outline: #625978;
+  --vozes-outline-variant: #C6BADC;
+
+  --vozes-inverse-surface: #201C2B;
+  --vozes-inverse-on-surface: #F4F0FA;
+  --vozes-inverse-primary: #D0BCFF;
+
+  --vozes-glow-primary: rgba(91, 44, 201, 0.14);
+  --vozes-glow-electric: rgba(37, 99, 235, 0.1);
+  --vozes-card-shadow: 0 10px 30px -14px rgba(34, 20, 74, 0.14), 0 2px 8px -2px rgba(34, 20, 74, 0.06);
+  --vozes-player-shadow: 0 18px 42px -18px rgba(72, 34, 168, 0.24), 0 4px 14px -4px rgba(37, 99, 235, 0.12);
+}
+
+/* ============================================================================
+   Tokens semânticos Vozes — Tema Escuro (base grafite-violeta #15121B)
+   ============================================================================ */
+.dark {
+  color-scheme: dark;
+
+  --vozes-primary: #D0BCFF;
+  --vozes-on-primary: #340080;
+  --vozes-primary-container: #A078FF;
+  --vozes-on-primary-container: #14003B;
+
+  --vozes-secondary: #D0BCFF;
+  --vozes-on-secondary: #372464;
+  --vozes-secondary-container: #4E3B7B;
+  --vozes-on-secondary-container: #E9DDFF;
+
+  --vozes-tertiary: #FFB869;
+  --vozes-on-tertiary: #482900;
+  --vozes-tertiary-container: #CA801E;
+  --vozes-on-tertiary-container: #190B00;
+
+  --vozes-electric: #7BA4FF;
+  --vozes-lilac: #C2A4FF;
+
+  --vozes-success: #6EE7B7;
+  --vozes-on-success: #022C22;
+  --vozes-warning: #FCD34D;
+  --vozes-on-warning: #422006;
+  --vozes-error: #FFB4AB;
+  --vozes-on-error: #690005;
+  --vozes-error-container: #93000A;
+  --vozes-on-error-container: #FFDAD6;
+
+  --vozes-background: #15121B;
+  --vozes-on-background: #ECE6F4;
+  --vozes-surface: #15121B;
+  --vozes-surface-dim: #110E17;
+  --vozes-surface-bright: #3B3742;
+  --vozes-surface-container-lowest: #0F0D15;
+  --vozes-surface-container-low: #1D1925;
+  --vozes-surface-container: #231E2D;
+  --vozes-surface-container-high: #2D2738;
+  --vozes-surface-container-highest: #383244;
+  --vozes-on-surface: #ECE6F4;
+  --vozes-surface-variant: #494454;
+  --vozes-on-surface-variant: #CEC6DA;
+  --vozes-outline: #9F97AD;
+  --vozes-outline-variant: #4B4558;
+
+  --vozes-inverse-surface: #E7E0ED;
+  --vozes-inverse-on-surface: #322F39;
+  --vozes-inverse-primary: #6D3BD7;
+
+  --vozes-glow-primary: rgba(160, 120, 255, 0.2);
+  --vozes-glow-electric: rgba(123, 164, 255, 0.14);
+  --vozes-card-shadow: 0 14px 36px -18px rgba(0, 0, 0, 0.65), 0 1px 0 0 rgba(208, 188, 255, 0.05) inset;
+  --vozes-player-shadow: 0 20px 46px -18px rgba(0, 0, 0, 0.72), 0 0 36px -14px rgba(160, 120, 255, 0.25);
+}
+
+@theme inline {
+  --color-primary: var(--vozes-primary);
+  --color-on-primary: var(--vozes-on-primary);
+  --color-primary-container: var(--vozes-primary-container);
+  --color-on-primary-container: var(--vozes-on-primary-container);
+  --color-secondary: var(--vozes-secondary);
+  --color-on-secondary: var(--vozes-on-secondary);
+  --color-secondary-container: var(--vozes-secondary-container);
+  --color-on-secondary-container: var(--vozes-on-secondary-container);
+  --color-tertiary: var(--vozes-tertiary);
+  --color-on-tertiary: var(--vozes-on-tertiary);
+  --color-tertiary-container: var(--vozes-tertiary-container);
+  --color-on-tertiary-container: var(--vozes-on-tertiary-container);
+  --color-electric: var(--vozes-electric);
+  --color-lilac: var(--vozes-lilac);
+  --color-success: var(--vozes-success);
+  --color-on-success: var(--vozes-on-success);
+  --color-warning: var(--vozes-warning);
+  --color-on-warning: var(--vozes-on-warning);
+  --color-error: var(--vozes-error);
+  --color-on-error: var(--vozes-on-error);
+  --color-error-container: var(--vozes-error-container);
+  --color-on-error-container: var(--vozes-on-error-container);
+  --color-background: var(--vozes-background);
+  --color-on-background: var(--vozes-on-background);
+  --color-surface: var(--vozes-surface);
+  --color-surface-dim: var(--vozes-surface-dim);
+  --color-surface-bright: var(--vozes-surface-bright);
+  --color-surface-container-lowest: var(--vozes-surface-container-lowest);
+  --color-surface-container-low: var(--vozes-surface-container-low);
+  --color-surface-container: var(--vozes-surface-container);
+  --color-surface-container-high: var(--vozes-surface-container-high);
+  --color-surface-container-highest: var(--vozes-surface-container-highest);
+  --color-on-surface: var(--vozes-on-surface);
+  --color-surface-variant: var(--vozes-surface-variant);
+  --color-on-surface-variant: var(--vozes-on-surface-variant);
+  --color-outline: var(--vozes-outline);
+  --color-outline-variant: var(--vozes-outline-variant);
+  --color-inverse-surface: var(--vozes-inverse-surface);
+  --color-inverse-on-surface: var(--vozes-inverse-on-surface);
+  --color-inverse-primary: var(--vozes-inverse-primary);
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  --font-display: "Alata", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-headline: "Alata", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-title: "Instrument Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: "Instrument Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-label: "Instrument Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --text-display-lg: 2.5rem;
+  --text-display-lg--line-height: 3rem;
+  --text-display-lg--letter-spacing: -0.5px;
+
+  --text-display-lg-mobile: 1.75rem;
+  --text-display-lg-mobile--line-height: 2.25rem;
+  --text-display-lg-mobile--letter-spacing: -0.25px;
+
+  --text-headline-lg: 2rem;
+  --text-headline-lg--line-height: 2.5rem;
+  --text-headline-lg--letter-spacing: -0.25px;
+
+  --text-headline-md: 1.5rem;
+  --text-headline-md--line-height: 2rem;
+
+  --text-headline-sm: 1.25rem;
+  --text-headline-sm--line-height: 1.75rem;
+
+  --text-title-lg: 1.125rem;
+  --text-title-lg--line-height: 1.625rem;
+  --text-title-lg--font-weight: 600;
+
+  --text-title-md: 1rem;
+  --text-title-md--line-height: 1.5rem;
+  --text-title-md--font-weight: 600;
+
+  --text-body-lg: 1rem;
+  --text-body-lg--line-height: 1.625rem;
+
+  --text-body-md: 0.875rem;
+  --text-body-md--line-height: 1.375rem;
+
+  --text-label-lg: 0.9375rem;
+  --text-label-lg--line-height: 1.25rem;
+  --text-label-lg--font-weight: 600;
+
+  --text-label-md: 0.8125rem;
+  --text-label-md--line-height: 1.125rem;
+  --text-label-md--font-weight: 500;
+
+  --text-label-sm: 0.75rem;
+  --text-label-sm--line-height: 1rem;
+  --text-label-sm--font-weight: 500;
+
+  --text-mono-md: 0.875rem;
+  --text-mono-md--line-height: 1.25rem;
+  --text-mono-md--font-weight: 600;
+}
+
+@layer base {
+  html {
+    background-color: var(--vozes-background);
+    color: var(--vozes-on-background);
+  }
+
+  body {
+    background-color: var(--vozes-background);
+    color: var(--vozes-on-background);
+    font-family: var(--font-body);
+    margin: 0;
+    min-height: 100vh;
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    transition-duration: 140ms;
+    transition-timing-function: ease-out;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--vozes-primary);
+    outline-offset: 2px;
+  }
+}
+
+/* Superfícies e atmosfera sonora */
+.vozes-ambient-canvas {
+  background-image:
+    radial-gradient(64rem 34rem at 12% -6%, var(--vozes-glow-primary), transparent 62%),
+    radial-gradient(52rem 30rem at 92% 6%, var(--vozes-glow-electric), transparent 60%);
+}
+
+.vozes-card {
+  box-shadow: var(--vozes-card-shadow);
+  transition: transform 160ms ease-out, border-color 160ms ease-out, background-color 160ms ease-out, box-shadow 160ms ease-out;
+}
+
+.vozes-card-interactive:hover {
+  transform: translateY(-2px);
+}
+
+.vozes-card-interactive:active {
+  transform: translateY(0) scale(0.995);
+}
+
+.vozes-player-card {
+  box-shadow: var(--vozes-player-shadow);
+  background-image:
+    radial-gradient(28rem 16rem at 100% 0%, var(--vozes-glow-electric), transparent 68%),
+    radial-gradient(26rem 14rem at 0% 100%, var(--vozes-glow-primary), transparent 70%);
+}
+
+.vozes-cta-glow {
+  box-shadow: 0 10px 28px -10px var(--vozes-glow-primary), 0 4px 12px -4px var(--vozes-glow-electric);
+}
+
+@keyframes vozes-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-vozes-enter {
+  animation: vozes-fade-up 200ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .vozes-card-interactive:hover,
+  .vozes-card-interactive:active {
+    transform: none !important;
+  }
+}
