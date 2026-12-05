@@ -594,7 +594,7 @@ export function AdminSongEditorPage() {
   const isPollingSeparation = Boolean(activePollingJobId);
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-surface text-on-surface">
+    <div className="relative min-h-screen flex flex-col text-on-surface">
       <DynamicPageBackground />
 
       {/* Cabeçalho protegido da Área Administrativa */}

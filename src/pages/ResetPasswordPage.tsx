@@ -55,7 +55,7 @@ export function ResetPasswordPage() {
   };
 
   return (
-    <div className="relative min-h-screen bg-surface vozes-ambient-canvas text-on-surface flex flex-col overflow-hidden">
+    <div className="relative min-h-screen vozes-ambient-canvas text-on-surface flex flex-col overflow-hidden">
       <LoginAtmosphericBackground />
 
       <header className="relative z-10 w-full max-w-5xl mx-auto px-5 lg:px-8 pt-5 flex items-center justify-end">
@@ -72,7 +72,7 @@ export function ResetPasswordPage() {
                   'linear-gradient(135deg, #1D63FF 0%, #FF5722 55%, #FF9100 100%)',
               }}
             >
-              <AudioLines className="w-7 h-7" aria-hidden="true" />
+              <AudioLines className="h-7 w-auto" aria-hidden="true" />
             </div>
             <h1 className="font-headline text-headline-lg text-on-surface">
               Redefinir senha

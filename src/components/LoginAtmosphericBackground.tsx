@@ -2,10 +2,12 @@ export function LoginAtmosphericBackground() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 overflow-hidden z-0 opacity-[0.12]"
+      className="fixed inset-0 -z-10 pointer-events-none overflow-hidden opacity-[0.12]"
     >
       {/* Ondas sonoras suaves ao fundo da entrada */}
       <svg
+        width="100%"
+        height="100%"
         viewBox="0 0 1440 900"
         preserveAspectRatio="none"
         className="w-full h-full"
@@ -42,6 +44,8 @@ export function LoginAtmosphericBackground() {
 
       {/* Silhueta sutil de microfone vocal */}
       <svg
+        width="288"
+        height="384"
         viewBox="0 0 240 320"
         fill="none"
         className="hidden sm:block absolute -right-8 bottom-6 w-72 h-96 text-primary"

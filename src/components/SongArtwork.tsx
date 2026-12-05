@@ -28,6 +28,8 @@ export function SongArtwork({ size = 'md', title }: SongArtworkProps) {
       {/* Ondas abstratas sutis ao fundo */}
       <svg
         aria-hidden="true"
+        width="64"
+        height="64"
         viewBox="0 0 64 64"
         fill="none"
         className="absolute inset-0 w-full h-full opacity-35 pointer-events-none"

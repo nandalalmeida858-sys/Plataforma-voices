@@ -110,7 +110,7 @@ export function LoginPage() {
   };
 
   return (
-    <div className="relative min-h-screen bg-surface vozes-ambient-canvas text-on-surface flex flex-col overflow-hidden">
+    <div className="relative min-h-screen vozes-ambient-canvas text-on-surface flex flex-col overflow-hidden">
       <LoginAtmosphericBackground />
 
       {/* Topo discreto com retorno e tema */}
@@ -144,7 +144,7 @@ export function LoginPage() {
                   '0 12px 28px -8px rgba(29, 99, 255, 0.55), 0 6px 16px -6px rgba(255, 87, 34, 0.4)',
               }}
             >
-              <AudioLines className="w-8 h-8" aria-hidden="true" />
+              <AudioLines className="h-8 w-auto" aria-hidden="true" />
             </div>
             <div className="flex flex-col gap-2">
               <h1 className="font-display text-display-lg-mobile lg:text-display-lg text-on-surface tracking-wide">

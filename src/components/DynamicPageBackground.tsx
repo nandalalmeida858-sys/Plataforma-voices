@@ -2,10 +2,12 @@ export function DynamicPageBackground() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 overflow-hidden z-0"
+      className="fixed inset-0 -z-10 pointer-events-none overflow-hidden"
     >
       {/* Modo Claro: linhas fluidas de ondas sonoras */}
       <svg
+        width="100%"
+        height="100%"
         viewBox="0 0 1440 900"
         preserveAspectRatio="none"
         className="w-[106%] h-full -ml-[3%] opacity-[0.14] dark:hidden voicers-bg-animate"
@@ -54,6 +56,8 @@ export function DynamicPageBackground() {
 
       {/* Modo Escuro: curvas topográficas sutis */}
       <svg
+        width="100%"
+        height="100%"
         viewBox="0 0 1440 900"
         preserveAspectRatio="none"
         className="hidden dark:block w-[106%] h-full -ml-[3%] opacity-[0.16] voicers-bg-animate"

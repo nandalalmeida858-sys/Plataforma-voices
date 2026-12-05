@@ -199,7 +199,7 @@ export function HomePage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto w-full">
             {BOOK_TOOL_CARDS.map((card) => {
               const Icon = card.icon;
               const isOpen = openBookId === card.id;
@@ -222,11 +222,11 @@ export function HomePage() {
                       );
                     }
                   }}
-                  className="voicers-book focus:outline-none"
+                  className="voicers-book h-[260px] focus:outline-none"
                 >
                   {/* Página interna revelada ao abrir o livro */}
-                  <div className="voicers-book-inner">
-                    <div className="flex flex-col gap-2.5">
+                  <div className="voicers-book-inner h-[260px]">
+                    <div className="flex flex-col gap-2">
                       <div className="flex items-center gap-2 text-primary">
                         <Icon className="w-5 h-5 shrink-0" aria-hidden="true" />
                         <h3 className="font-headline text-headline-sm text-on-surface tracking-wide">
@@ -250,9 +250,9 @@ export function HomePage() {
                     </div>
                   </div>
 
-                  {/* Capa 3D que rotaciona em rotateY(-80deg) */}
+                  {/* Capa 3D que rotaciona suavemente em rotateY(-65deg) */}
                   <div
-                    className="voicers-book-cover"
+                    className="voicers-book-cover transition-transform duration-700 ease-out"
                     style={{ backgroundImage: card.coverGradient }}
                   >
                     <div className="flex items-center justify-between gap-2">

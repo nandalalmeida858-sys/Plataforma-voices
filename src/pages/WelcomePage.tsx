@@ -25,20 +25,20 @@ export function WelcomePage() {
   }, [isConfigured, loading, navigate, session]);
 
   return (
-    <div className="relative min-h-screen bg-surface vozes-ambient-canvas text-on-surface flex flex-col justify-between overflow-hidden">
+    <div className="relative min-h-screen vozes-ambient-canvas text-on-surface flex flex-col justify-between overflow-hidden">
       <LoginAtmosphericBackground />
 
       {/* Barra superior pública */}
       <header className="relative z-10 w-full max-w-6xl mx-auto px-5 lg:px-8 pt-5 pb-3 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div
-            className="w-10 h-10 rounded-xl text-white flex items-center justify-center shadow-md"
+            className="h-10 w-10 rounded-xl text-white flex items-center justify-center shadow-md shrink-0"
             style={{
               backgroundImage:
                 'linear-gradient(135deg, #1D63FF 0%, #FF5722 55%, #FF9100 100%)',
             }}
           >
-            <AudioLines className="w-5 h-5" aria-hidden="true" />
+            <AudioLines className="h-5 w-auto" aria-hidden="true" />
           </div>
           <span className="font-headline text-headline-sm text-on-surface tracking-wide">
             Voicers
@@ -170,6 +170,8 @@ export function WelcomePage() {
 
                 {/* Ondas acústicas estilizadas */}
                 <svg
+                  width="480"
+                  height="150"
                   viewBox="0 0 480 150"
                   className="w-full h-36 sm:h-40"
                   fill="none"
@@ -278,9 +280,20 @@ export function WelcomePage() {
       </main>
 
       <footer className="relative z-10 w-full max-w-6xl mx-auto px-5 lg:px-8 py-5 border-t border-outline-variant/40 flex flex-wrap items-center justify-between gap-3">
-        <span className="font-body text-body-md text-on-surface-variant">
-          Voicers · Plataforma de treinamento vocal
-        </span>
+        <div className="flex items-center gap-2.5">
+          <div
+            className="h-8 w-8 rounded-lg text-white flex items-center justify-center shrink-0"
+            style={{
+              backgroundImage:
+                'linear-gradient(135deg, #1D63FF 0%, #FF5722 55%, #FF9100 100%)',
+            }}
+          >
+            <AudioLines className="h-4 w-auto" aria-hidden="true" />
+          </div>
+          <span className="font-body text-body-md text-on-surface-variant">
+            Voicers · Plataforma de treinamento vocal
+          </span>
+        </div>
         <Link
           to="/login"
           className="font-label text-label-md text-primary hover:underline"

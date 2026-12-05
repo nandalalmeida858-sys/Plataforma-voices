@@ -21,8 +21,6 @@ const ALLOWED_MIME_TYPES = new Set([
   'audio/ogg',
 ]);
 
-const SONGS_WITH_GUIDES_SELECT = '*, song_guides(*)';
-
 function isMissingSchemaArtifactError(error: unknown): boolean {
   if (!error || typeof error !== 'object') return false;
   const code = 'code' in error ? String((error as { code?: unknown }).code ?? '') : '';
@@ -240,65 +238,89 @@ export async function createSignedAudioUrl(path: string): Promise<string> {
   return data.signedUrl;
 }
 
+function sortSongsNewestFirst<T extends { created_at?: string }>(rows: T[]): T[] {
+  return [...rows].sort((a, b) => {
+    const tA = a.created_at ? Date.parse(a.created_at) : 0;
+    const tB = b.created_at ? Date.parse(b.created_at) : 0;
+    return (Number.isFinite(tB) ? tB : 0) - (Number.isFinite(tA) ? tA : 0);
+  });
+}
+
 export async function fetchSongs(): Promise<SongWithGuides[]> {
   const supabase = getSupabaseClient();
-  let { data, error } = await supabase
+  const { data: songsData, error: songsError } = await supabase
     .from('songs')
-    .select(SONGS_WITH_GUIDES_SELECT)
-    .order('created_at', { ascending: false });
+    .select('*');
 
-  if (error && isMissingSchemaArtifactError(error)) {
-    const fallback = await supabase.from('songs').select('*');
-    data = (fallback.data ?? []).map((song) => ({
+  if (songsError) {
+    throw songsError;
+  }
+
+  const guidesBySong = new Map<string, SongWithGuides['song_guides']>();
+  try {
+    const { data: guidesData, error: guidesError } = await supabase
+      .from('song_guides')
+      .select('*');
+
+    if (!guidesError && guidesData) {
+      for (const rawGuide of guidesData) {
+        const songId = String((rawGuide as { song_id?: unknown }).song_id ?? '');
+        if (!songId) continue;
+        const list = guidesBySong.get(songId) ?? [];
+        list.push(rawGuide as SongWithGuides['song_guides'][number]);
+        guidesBySong.set(songId, list);
+      }
+    }
+  } catch {
+    // Mantém lista de guias vazia caso song_guides não esteja disponível
+  }
+
+  const combined = (songsData ?? []).map((song) => {
+    const guides = guidesBySong.get(String((song as { id?: unknown }).id ?? '')) ?? [];
+    return {
       ...song,
-      song_guides: [],
-    })) as typeof data;
-    error = fallback.error;
-  }
+      song_guides: [...guides].sort(
+        (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)
+      ),
+    };
+  }) as SongWithGuides[];
 
-  if (error) {
-    throw error;
-  }
-
-  return (data ?? []).map((song) => ({
-    ...song,
-    song_guides: [...(song.song_guides ?? [])].sort(
-      (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)
-    ),
-  })) as SongWithGuides[];
+  return sortSongsNewestFirst(combined);
 }
 
 export async function fetchSongById(id: string): Promise<SongWithGuides | null> {
   const supabase = getSupabaseClient();
-  let { data, error } = await supabase
+  const { data: songData, error: songError } = await supabase
     .from('songs')
-    .select(SONGS_WITH_GUIDES_SELECT)
+    .select('*')
     .eq('id', id)
     .maybeSingle();
 
-  if (error && isMissingSchemaArtifactError(error)) {
-    const fallback = await supabase
-      .from('songs')
+  if (songError) {
+    throw songError;
+  }
+
+  if (!songData) return null;
+
+  let guides: SongWithGuides['song_guides'] = [];
+  try {
+    const { data: guidesData, error: guidesError } = await supabase
+      .from('song_guides')
       .select('*')
-      .eq('id', id)
-      .maybeSingle();
-    data = fallback.data
-      ? ({ ...fallback.data, song_guides: [] } as typeof data)
-      : null;
-    error = fallback.error;
-  }
+      .eq('song_id', id);
 
-  if (error) {
-    throw error;
+    if (!guidesError && guidesData) {
+      guides = [...(guidesData as SongWithGuides['song_guides'])].sort(
+        (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)
+      );
+    }
+  } catch {
+    guides = [];
   }
-
-  if (!data) return null;
 
   return {
-    ...data,
-    song_guides: [...(data.song_guides ?? [])].sort(
-      (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)
-    ),
+    ...songData,
+    song_guides: guides,
   } as SongWithGuides;
 }
 

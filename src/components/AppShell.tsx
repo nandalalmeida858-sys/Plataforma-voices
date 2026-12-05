@@ -40,7 +40,7 @@ export function AppShell({ children, activeNav, topSlot }: AppShellProps) {
   ];
 
   return (
-    <div className="relative min-h-screen flex flex-col lg:flex-row bg-surface text-on-surface">
+    <div className="relative min-h-screen flex flex-col lg:flex-row text-on-surface">
       <DynamicPageBackground />
 
       {/* Navegação lateral Desktop */}
@@ -51,13 +51,13 @@ export function AppShell({ children, activeNav, topSlot }: AppShellProps) {
             className="flex items-center gap-3 px-2 py-1 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
           >
             <div
-              className="w-10 h-10 rounded-lg text-white flex items-center justify-center shrink-0 shadow-md"
+              className="h-10 w-10 rounded-lg text-white flex items-center justify-center shrink-0 shadow-md"
               style={{
                 backgroundImage:
                   'linear-gradient(135deg, #1D63FF 0%, #FF5722 55%, #FF9100 100%)',
               }}
             >
-              <AudioLines className="w-5 h-5" aria-hidden="true" />
+              <AudioLines className="h-5 w-auto" aria-hidden="true" />
             </div>
             <div className="flex flex-col">
               <span className="font-headline text-headline-sm text-on-surface leading-tight tracking-wide">
@@ -140,13 +140,13 @@ export function AppShell({ children, activeNav, topSlot }: AppShellProps) {
           <header className="lg:hidden flex items-center justify-between gap-2 px-4 sm:px-5 pt-3.5 pb-3 border-b border-outline-variant/40 bg-surface-container-lowest/85 backdrop-blur-md sticky top-0 z-20">
             <Link to="/inicio" className="flex items-center gap-2.5 shrink-0">
               <div
-                className="w-9 h-9 rounded-lg text-white flex items-center justify-center shadow-sm"
+                className="h-10 w-10 rounded-lg text-white flex items-center justify-center shadow-sm shrink-0"
                 style={{
                   backgroundImage:
                     'linear-gradient(135deg, #1D63FF 0%, #FF5722 55%, #FF9100 100%)',
                 }}
               >
-                <AudioLines className="w-5 h-5" aria-hidden="true" />
+                <AudioLines className="h-5 w-auto" aria-hidden="true" />
               </div>
               <span className="font-headline text-headline-sm text-on-surface tracking-wide">
                 Voicers
