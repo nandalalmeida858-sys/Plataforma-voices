@@ -21,54 +21,7 @@ const ALLOWED_MIME_TYPES = new Set([
   'audio/ogg',
 ]);
 
-const EXTENDED_SONG_SELECT = `
-  id,
-  title,
-  artist_or_version,
-  original_key,
-  bpm,
-  duration_seconds,
-  lyrics,
-  main_audio_path,
-  main_audio_filename,
-  created_by,
-  created_at,
-  updated_at,
-  song_guides (
-    id,
-    song_id,
-    name,
-    track_role,
-    audio_path,
-    audio_filename,
-    sort_order,
-    created_at
-  )
-`;
-
-const BASELINE_SONG_SELECT = `
-  id,
-  title,
-  artist_or_version,
-  original_key,
-  bpm,
-  duration_seconds,
-  lyrics,
-  main_audio_path,
-  main_audio_filename,
-  created_by,
-  created_at,
-  updated_at,
-  song_guides (
-    id,
-    song_id,
-    name,
-    audio_path,
-    audio_filename,
-    sort_order,
-    created_at
-  )
-`;
+const SONGS_WITH_GUIDES_SELECT = '*, song_guides(*)';
 
 function isMissingSchemaArtifactError(error: unknown): boolean {
   if (!error || typeof error !== 'object') return false;
@@ -78,10 +31,16 @@ function isMissingSchemaArtifactError(error: unknown): boolean {
   return (
     code === '42703' ||
     code === '42P01' ||
+    code === 'PGRST200' ||
     code === 'PGRST204' ||
     code === 'PGRST205' ||
     msg.includes('track_role') ||
     msg.includes('separation_jobs') ||
+    msg.includes('song_guides') ||
+    msg.includes('relationship') ||
+    msg.includes('schema cache') ||
+    msg.includes('column') ||
+    msg.includes('created_at') ||
     msg.includes('does not exist')
   );
 }
@@ -285,15 +244,15 @@ export async function fetchSongs(): Promise<SongWithGuides[]> {
   const supabase = getSupabaseClient();
   let { data, error } = await supabase
     .from('songs')
-    .select(EXTENDED_SONG_SELECT)
+    .select(SONGS_WITH_GUIDES_SELECT)
     .order('created_at', { ascending: false });
 
   if (error && isMissingSchemaArtifactError(error)) {
-    const fallback = await supabase
-      .from('songs')
-      .select(BASELINE_SONG_SELECT)
-      .order('created_at', { ascending: false });
-    data = fallback.data as typeof data;
+    const fallback = await supabase.from('songs').select('*');
+    data = (fallback.data ?? []).map((song) => ({
+      ...song,
+      song_guides: [],
+    })) as typeof data;
     error = fallback.error;
   }
 
@@ -304,7 +263,7 @@ export async function fetchSongs(): Promise<SongWithGuides[]> {
   return (data ?? []).map((song) => ({
     ...song,
     song_guides: [...(song.song_guides ?? [])].sort(
-      (a, b) => a.sort_order - b.sort_order
+      (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)
     ),
   })) as SongWithGuides[];
 }
@@ -313,17 +272,19 @@ export async function fetchSongById(id: string): Promise<SongWithGuides | null> 
   const supabase = getSupabaseClient();
   let { data, error } = await supabase
     .from('songs')
-    .select(EXTENDED_SONG_SELECT)
+    .select(SONGS_WITH_GUIDES_SELECT)
     .eq('id', id)
     .maybeSingle();
 
   if (error && isMissingSchemaArtifactError(error)) {
     const fallback = await supabase
       .from('songs')
-      .select(BASELINE_SONG_SELECT)
+      .select('*')
       .eq('id', id)
       .maybeSingle();
-    data = fallback.data as typeof data;
+    data = fallback.data
+      ? ({ ...fallback.data, song_guides: [] } as typeof data)
+      : null;
     error = fallback.error;
   }
 
@@ -336,7 +297,7 @@ export async function fetchSongById(id: string): Promise<SongWithGuides | null> 
   return {
     ...data,
     song_guides: [...(data.song_guides ?? [])].sort(
-      (a, b) => a.sort_order - b.sort_order
+      (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)
     ),
   } as SongWithGuides;
 }
@@ -348,18 +309,13 @@ export async function fetchLatestSeparationJob(
     const supabase = getSupabaseClient();
     const { data, error } = await supabase
       .from('separation_jobs')
-      .select(
-        'id, song_id, source_audio_path, provider, external_job_id, status, error_message, result_summary, created_by, created_at, updated_at'
-      )
+      .select('*')
       .eq('song_id', songId)
       .order('created_at', { ascending: false })
       .limit(1)
       .maybeSingle();
 
     if (error) {
-      if (isMissingSchemaArtifactError(error)) {
-        return null;
-      }
       return null;
     }
 
@@ -400,7 +356,7 @@ export async function deleteSongWithAudio(song: SongWithGuides): Promise<{
   if (song.main_audio_path) {
     pathsToRemove.push(song.main_audio_path);
   }
-  for (const guide of song.song_guides) {
+  for (const guide of song.song_guides ?? []) {
     if (guide.audio_path) {
       pathsToRemove.push(guide.audio_path);
     }

@@ -170,7 +170,7 @@ export function PracticePage() {
         storagePath: song.main_audio_path,
       });
     }
-    for (const guide of song.song_guides) {
+    for (const guide of song.song_guides ?? []) {
       const role = inferTrackRole(guide.track_role, guide.name);
       list.push({
         id: guide.id,
@@ -855,7 +855,7 @@ export function PracticePage() {
                     </div>
                   )}
 
-                  {song.song_guides.length === 0 && !isJobRunning && (
+                  {(song.song_guides ?? []).length === 0 && !isJobRunning && (
                     <div
                       role="status"
                       className="rounded-xl bg-surface-container border border-outline-variant/60 p-4 flex items-start gap-3"

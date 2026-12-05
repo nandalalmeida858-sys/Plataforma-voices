@@ -53,11 +53,12 @@ export function LibraryPage() {
         song.title.toLowerCase().includes(q) ||
         (song.artist_or_version?.toLowerCase().includes(q) ?? false);
 
+      const guides = song.song_guides ?? [];
       const matchesFilter =
         filterMode === 'all' ||
-        (filterMode === 'with_guides' && song.song_guides.length > 0) ||
+        (filterMode === 'with_guides' && guides.length > 0) ||
         (filterMode === 'with_audio' &&
-          (Boolean(song.main_audio_path) || song.song_guides.length > 0));
+          (Boolean(song.main_audio_path) || guides.length > 0));
 
       return matchesText && matchesFilter;
     });
@@ -234,7 +235,7 @@ export function LibraryPage() {
           >
             {filteredSongs.map((song) => {
               const durationLabel = formatDuration(song.duration_seconds);
-              const guideCount = song.song_guides.length;
+              const guideCount = (song.song_guides ?? []).length;
 
               return (
                 <article

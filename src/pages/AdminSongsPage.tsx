@@ -291,7 +291,8 @@ export function AdminSongsPage() {
               if (song.bpm) metaParts.push(`${song.bpm} BPM`);
               if (durationLabel) metaParts.push(durationLabel);
 
-              const guideNames = song.song_guides.map((g) => g.name).join(', ');
+              const guides = song.song_guides ?? [];
+              const guideNames = guides.map((g) => g.name).join(', ');
 
               return (
                 <article
@@ -322,10 +323,10 @@ export function AdminSongsPage() {
                             : 'Sem áudio principal'}
                         </span>
                         <span className="font-label text-label-sm text-on-surface-variant">
-                          {song.song_guides.length === 0
+                          {guides.length === 0
                             ? 'Nenhuma guia'
-                            : `${song.song_guides.length} ${
-                                song.song_guides.length === 1 ? 'guia' : 'guias'
+                            : `${guides.length} ${
+                                guides.length === 1 ? 'guia' : 'guias'
                               } (${guideNames})`}
                         </span>
                       </div>

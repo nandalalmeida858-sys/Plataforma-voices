@@ -134,7 +134,7 @@ export function AdminSongEditorPage() {
           setActivePollingJobId(job.id);
         }
         setGuides(
-          song.song_guides.map((g) => ({
+          (song.song_guides ?? []).map((g) => ({
             localId: g.id,
             dbId: g.id,
             name: g.name,
