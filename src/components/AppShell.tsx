@@ -6,9 +6,11 @@ import {
   Library,
   LogOut,
   Mic,
+  Play,
   Shield,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { DynamicPageBackground } from './DynamicPageBackground';
 import { ThemeSelector } from './ThemeSelector';
 
 interface AppShellProps {
@@ -38,23 +40,31 @@ export function AppShell({ children, activeNav, topSlot }: AppShellProps) {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-surface vozes-ambient-canvas text-on-surface">
+    <div className="relative min-h-screen flex flex-col lg:flex-row bg-surface text-on-surface">
+      <DynamicPageBackground />
+
       {/* Navegação lateral Desktop */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-surface-container-lowest/90 backdrop-blur-md border-r border-outline-variant/50 p-5 justify-between h-screen sticky top-0">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-surface-container-lowest/90 backdrop-blur-md border-r border-outline-variant/60 p-5 justify-between h-screen sticky top-0 z-20">
         <div className="flex flex-col gap-7">
           <Link
             to="/inicio"
             className="flex items-center gap-3 px-2 py-1 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
           >
-            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-primary/25 via-secondary-container to-electric/20 border border-primary/30 text-primary flex items-center justify-center shrink-0">
+            <div
+              className="w-10 h-10 rounded-lg text-white flex items-center justify-center shrink-0 shadow-md"
+              style={{
+                backgroundImage:
+                  'linear-gradient(135deg, #1D63FF 0%, #FF5722 55%, #FF9100 100%)',
+              }}
+            >
               <AudioLines className="w-5 h-5" aria-hidden="true" />
             </div>
             <div className="flex flex-col">
-              <span className="font-headline text-headline-sm text-on-surface leading-tight">
-                Vozes
+              <span className="font-headline text-headline-sm text-on-surface leading-tight tracking-wide">
+                Voicers
               </span>
               <span className="font-label text-label-sm text-on-surface-variant">
-                Apoio vocal
+                Treinamento vocal
               </span>
             </div>
           </Link>
@@ -69,8 +79,8 @@ export function AppShell({ children, activeNav, topSlot }: AppShellProps) {
                   to={item.to}
                   className={
                     isActive
-                      ? 'flex items-center gap-3 min-h-12 px-4 py-3 rounded-md bg-secondary-container text-on-secondary-container border border-primary/30 font-label text-label-lg whitespace-nowrap shadow-sm'
-                      : 'flex items-center gap-3 min-h-12 px-4 py-3 rounded-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-lg transition-colors whitespace-nowrap'
+                      ? 'flex items-center gap-3 min-h-12 px-4 py-3 rounded-lg bg-secondary-container text-on-secondary-container border border-primary/40 font-label text-label-lg whitespace-nowrap shadow-sm'
+                      : 'flex items-center gap-3 min-h-12 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-lg transition-colors whitespace-nowrap'
                   }
                 >
                   <Icon
@@ -95,7 +105,7 @@ export function AppShell({ children, activeNav, topSlot }: AppShellProps) {
           {isAdmin && (
             <Link
               to="/admin"
-              className="flex items-center gap-2.5 min-h-11 px-3 py-2 rounded-md bg-surface-container text-tertiary border border-outline-variant/60 hover:border-tertiary/70 font-label text-label-md transition-colors whitespace-nowrap"
+              className="flex items-center gap-2.5 min-h-11 px-3 py-2 rounded-lg bg-surface-container text-tertiary border border-outline-variant/60 hover:border-tertiary/70 font-label text-label-md transition-colors whitespace-nowrap"
             >
               <Shield className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Administração</span>
@@ -125,15 +135,21 @@ export function AppShell({ children, activeNav, topSlot }: AppShellProps) {
       </aside>
 
       {/* Conteúdo principal */}
-      <div className="flex-1 flex flex-col min-w-0 pb-24 lg:pb-12">
+      <div className="relative z-10 flex-1 flex flex-col min-w-0 pb-28 lg:pb-12">
         {topSlot ?? (
-          <header className="lg:hidden flex items-center justify-between gap-2 px-4 sm:px-5 pt-4 pb-3 border-b border-outline-variant/30 bg-surface-container-lowest/70 backdrop-blur-md sticky top-0 z-20">
+          <header className="lg:hidden flex items-center justify-between gap-2 px-4 sm:px-5 pt-3.5 pb-3 border-b border-outline-variant/40 bg-surface-container-lowest/85 backdrop-blur-md sticky top-0 z-20">
             <Link to="/inicio" className="flex items-center gap-2.5 shrink-0">
-              <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-primary/25 via-secondary-container to-electric/20 border border-primary/30 text-primary flex items-center justify-center">
+              <div
+                className="w-9 h-9 rounded-lg text-white flex items-center justify-center shadow-sm"
+                style={{
+                  backgroundImage:
+                    'linear-gradient(135deg, #1D63FF 0%, #FF5722 55%, #FF9100 100%)',
+                }}
+              >
                 <AudioLines className="w-5 h-5" aria-hidden="true" />
               </div>
-              <span className="font-headline text-headline-sm text-on-surface">
-                Vozes
+              <span className="font-headline text-headline-sm text-on-surface tracking-wide">
+                Voicers
               </span>
             </Link>
 
@@ -164,30 +180,62 @@ export function AppShell({ children, activeNav, topSlot }: AppShellProps) {
         {children}
       </div>
 
-      {/* Barra de navegação inferior (Celular) */}
+      {/* Barra de navegação inferior flutuante (Celular) com botão central circular elevado */}
       <nav
         aria-label="Navegação inferior"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface-container-low/95 backdrop-blur-md border-t border-outline-variant/50 px-2 py-1.5"
+        className="lg:hidden fixed bottom-3 inset-x-4 z-30 max-w-md mx-auto rounded-2xl bg-surface-container-low/95 backdrop-blur-md border border-outline-variant/70 px-3 py-1.5 shadow-2xl"
       >
-        <div className="grid grid-cols-3 gap-1 max-w-md mx-auto">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeNav === item.key;
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={
-                  isActive
-                    ? 'flex flex-col items-center justify-center gap-1 min-h-12 py-1 rounded-md bg-secondary-container/70 text-primary'
-                    : 'flex flex-col items-center justify-center gap-1 min-h-12 py-1 rounded-md text-on-surface-variant hover:text-on-surface'
-                }
-              >
-                <Icon className="w-5 h-5" aria-hidden="true" />
-                <span className="font-label text-label-sm">{item.label}</span>
-              </NavLink>
-            );
-          })}
+        <div className="grid grid-cols-3 items-center gap-2">
+          <NavLink
+            to="/musicas"
+            className={
+              activeNav === 'musicas'
+                ? 'flex flex-col items-center justify-center gap-0.5 min-h-12 py-1 rounded-xl text-primary font-semibold'
+                : 'flex flex-col items-center justify-center gap-0.5 min-h-12 py-1 rounded-xl text-on-surface-variant hover:text-on-surface'
+            }
+          >
+            <Library className="w-5 h-5" aria-hidden="true" />
+            <span className="font-label text-[11px]">Músicas</span>
+          </NavLink>
+
+          <div className="flex flex-col items-center justify-center relative">
+            <NavLink
+              to="/inicio"
+              aria-label="Início e acesso rápido ao Player"
+              className={`-mt-6 w-14 h-14 rounded-full flex items-center justify-center text-white shadow-xl transition-transform active:scale-95 border-4 border-surface ${
+                activeNav === 'inicio' ? 'ring-2 ring-[#FF9100]/70' : ''
+              }`}
+              style={{
+                backgroundImage:
+                  'linear-gradient(135deg, #1D63FF 0%, #FF5722 100%)',
+                boxShadow:
+                  '0 10px 24px -4px rgba(29, 99, 255, 0.55), 0 6px 14px -4px rgba(255, 87, 34, 0.45)',
+              }}
+            >
+              <Play className="w-6 h-6 fill-current ml-0.5" aria-hidden="true" />
+            </NavLink>
+            <span
+              className={`font-label text-[11px] mt-0.5 ${
+                activeNav === 'inicio'
+                  ? 'text-primary font-semibold'
+                  : 'text-on-surface-variant'
+              }`}
+            >
+              Início
+            </span>
+          </div>
+
+          <NavLink
+            to="/treinos"
+            className={
+              activeNav === 'treinos'
+                ? 'flex flex-col items-center justify-center gap-0.5 min-h-12 py-1 rounded-xl text-primary font-semibold'
+                : 'flex flex-col items-center justify-center gap-0.5 min-h-12 py-1 rounded-xl text-on-surface-variant hover:text-on-surface'
+            }
+          >
+            <Mic className="w-5 h-5" aria-hidden="true" />
+            <span className="font-label text-[11px]">Treinos</span>
+          </NavLink>
         </div>
       </nav>
     </div>

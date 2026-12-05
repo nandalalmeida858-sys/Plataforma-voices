@@ -53,7 +53,7 @@ export async function checkSeparationConfiguration(): Promise<SeparationStatusRe
       status: payload.status ?? 'not_configured',
       message:
         payload.message ??
-        'Separação automática não configurada. Conecte um provedor no servidor quando desejar habilitar.',
+        'Separação automática não configurada. Conecte o provedor no servidor quando desejar habilitar.',
     };
   } catch {
     return {
@@ -91,7 +91,7 @@ export async function requestAutomaticSeparation(params: {
       configured: false,
       provider: null,
       status: 'not_configured',
-      message: 'Separação automática não configurada.',
+      message: 'Separação automática não configurada neste ambiente.',
     };
   }
 
@@ -101,7 +101,9 @@ export async function requestAutomaticSeparation(params: {
 
   if (!res.ok && res.status !== 503) {
     throw new Error(
-      payload.error || payload.message || 'Não foi possível iniciar a separação automática.'
+      payload.error ||
+        payload.message ||
+        'Não foi possível iniciar a separação automática.'
     );
   }
 
@@ -111,5 +113,44 @@ export async function requestAutomaticSeparation(params: {
     status: payload.status ?? 'not_configured',
     message: payload.message ?? 'Separação automática não configurada.',
     jobId: payload.jobId ?? null,
+  };
+}
+
+export async function pollSeparationJob(
+  jobId: string
+): Promise<SeparationStatusResponse> {
+  const token = await getAccessToken();
+  if (!token) {
+    throw new Error('Sua sessão expirou. Entre novamente como administrador.');
+  }
+
+  const res = await fetch(
+    `${ENDPOINT}?jobId=${encodeURIComponent(jobId)}`,
+    {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  const payload = (await res.json()) as Partial<SeparationStatusResponse> & {
+    error?: string;
+  };
+
+  if (!res.ok && res.status !== 503) {
+    throw new Error(
+      payload.error ||
+        payload.message ||
+        'Não foi possível consultar o progresso da separação.'
+    );
+  }
+
+  return {
+    configured: Boolean(payload.configured),
+    provider: payload.provider ?? null,
+    status: payload.status ?? 'processing',
+    message: payload.message ?? 'Processando separação vocal...',
+    jobId: payload.jobId ?? jobId,
   };
 }

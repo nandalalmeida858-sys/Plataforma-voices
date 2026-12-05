@@ -14,7 +14,9 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
+import { DynamicPageBackground } from '../components/DynamicPageBackground';
 import { ThemeSelector } from '../components/ThemeSelector';
+import { VoicersLoader } from '../components/VoicersLoader';
 import { useAuth } from '../contexts/AuthContext';
 import {
   formatDuration,
@@ -24,6 +26,7 @@ import {
 import { inferTrackRole } from '../lib/musicKeys';
 import {
   checkSeparationConfiguration,
+  pollSeparationJob,
   requestAutomaticSeparation,
   type SeparationStatusResponse,
 } from '../lib/separationService';
@@ -85,10 +88,11 @@ export function AdminSongEditorPage() {
   const [mainUploadProgress, setMainUploadProgress] = useState(0);
   const [mainUploadError, setMainUploadError] = useState<string | null>(null);
 
-  // Separação automática de vocais (preparada no servidor, honesta quando não configurada)
+  // Separação automática de vocais (Replicate Demucs)
   const [separationConfig, setSeparationConfig] =
     useState<SeparationStatusResponse | null>(null);
   const [latestJob, setLatestJob] = useState<SeparationJob | null>(null);
+  const [activePollingJobId, setActivePollingJobId] = useState<string | null>(null);
   const [startingSeparation, setStartingSeparation] = useState(false);
   const [separationFeedback, setSeparationFeedback] = useState<string | null>(null);
 
@@ -126,6 +130,9 @@ export function AdminSongEditorPage() {
         setMainAudioFilename(song.main_audio_filename);
         setMainUploadStatus(song.main_audio_path ? 'done' : 'idle');
         setLatestJob(job);
+        if (job && (job.status === 'queued' || job.status === 'processing')) {
+          setActivePollingJobId(job.id);
+        }
         setGuides(
           song.song_guides.map((g) => ({
             localId: g.id,
@@ -162,6 +169,50 @@ export function AdminSongEditorPage() {
       active = false;
     };
   }, []);
+
+  // Polling automático quando há separação vocal em andamento no Replicate
+  useEffect(() => {
+    if (!activePollingJobId) return;
+    let cancelled = false;
+
+    const checkOnce = async () => {
+      try {
+        const res = await pollSeparationJob(activePollingJobId);
+        if (cancelled) return;
+        setSeparationConfig(res);
+        setSeparationFeedback(res.message);
+
+        if (res.status === 'completed') {
+          setActivePollingJobId(null);
+          await loadExistingSong();
+        } else if (res.status === 'failed' || res.status === 'not_configured') {
+          setActivePollingJobId(null);
+          if (id) {
+            const refreshedJob = await fetchLatestSeparationJob(id);
+            if (!cancelled) setLatestJob(refreshedJob);
+          }
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setActivePollingJobId(null);
+          setSeparationFeedback(
+            err instanceof Error
+              ? err.message
+              : 'Erro ao acompanhar o andamento da separação.'
+          );
+        }
+      }
+    };
+
+    const timer = window.setInterval(() => {
+      void checkOnce();
+    }, 3500);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [activePollingJobId, id, loadExistingSong]);
 
   const handleMainAudioFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -389,6 +440,12 @@ export function AdminSongEditorPage() {
       });
       setSeparationConfig(result);
       setSeparationFeedback(result.message);
+      if (
+        result.jobId &&
+        (result.status === 'queued' || result.status === 'processing')
+      ) {
+        setActivePollingJobId(result.jobId);
+      }
     } catch (err) {
       setSeparationFeedback(
         err instanceof Error
@@ -534,22 +591,25 @@ export function AdminSongEditorPage() {
   };
 
   const isSeparationConfigured = Boolean(separationConfig?.configured);
+  const isPollingSeparation = Boolean(activePollingJobId);
 
   return (
-    <div className="min-h-screen flex flex-col bg-surface vozes-ambient-canvas text-on-surface">
+    <div className="relative min-h-screen flex flex-col bg-surface text-on-surface">
+      <DynamicPageBackground />
+
       {/* Cabeçalho protegido da Área Administrativa */}
-      <header className="bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant/50 px-5 lg:px-8 py-4 sticky top-0 z-20">
+      <header className="relative z-20 bg-surface-container-lowest/90 backdrop-blur-md border-b border-outline-variant/50 px-5 lg:px-8 py-4 sticky top-0">
         <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Link
               to="/admin"
-              className="inline-flex items-center gap-2 min-h-10 px-3.5 py-2 rounded-md bg-surface-container text-on-surface hover:bg-surface-container-high border border-outline-variant/50 font-label text-label-md"
+              className="voicers-btn-secondary inline-flex items-center gap-2 min-h-10 px-3.5 py-2 rounded-xl text-on-surface font-label text-label-md"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
               <span>Voltar à lista</span>
             </Link>
-            <span className="font-label text-label-sm px-3 py-1 rounded-md bg-surface-container text-tertiary border border-outline-variant/50">
-              Área Administrativa
+            <span className="font-label text-label-sm text-tertiary">
+              Voicers · Área Administrativa
             </span>
           </div>
 
@@ -558,7 +618,7 @@ export function AdminSongEditorPage() {
             <button
               type="button"
               onClick={handleSignOut}
-              className="inline-flex items-center gap-1.5 min-h-10 px-3 py-2 rounded-md text-on-surface-variant hover:text-on-surface border border-outline-variant/40 font-label text-label-md"
+              className="inline-flex items-center gap-1.5 min-h-10 px-3 py-2 rounded-xl bg-surface-container text-on-surface-variant hover:text-on-surface border border-outline-variant/40 font-label text-label-md"
             >
               <LogOut className="w-4 h-4" aria-hidden="true" />
               <span>Sair</span>
@@ -567,34 +627,34 @@ export function AdminSongEditorPage() {
         </div>
       </header>
 
-      <main className="w-full max-w-6xl mx-auto px-5 lg:px-8 py-6 lg:py-8 flex flex-col gap-6 animate-vozes-enter">
+      <main className="relative z-10 w-full max-w-6xl mx-auto px-5 lg:px-8 py-6 lg:py-8 flex flex-col gap-6">
         <section className="flex flex-col gap-1">
-          <h1 className="font-headline text-headline-md lg:text-headline-lg text-on-surface">
+          <h1 className="font-display text-headline-md lg:text-headline-lg text-on-surface tracking-wide">
             {isEditing
               ? `${title.trim() || 'Editar música'} — Edição e arquivos`
               : 'Cadastrar nova música'}
           </h1>
           <p className="font-body text-body-md text-on-surface-variant">
-            Envie arquivos de áudio autorizados pela igreja (MP3, WAV, M4A ou OGG até 25 MB).
+            Envie arquivos de áudio autorizados pela equipe (MP3, WAV, M4A ou OGG até 25 MB).
           </p>
         </section>
 
         {loadingSong && (
           <section
             aria-busy="true"
-            className="bg-surface-container rounded-xl p-6 border border-outline-variant/50 flex items-center gap-4"
+            className="bg-surface-container-low rounded-2xl p-6 border border-outline-variant/60 vozes-card flex items-center"
           >
-            <Loader2 className="w-6 h-6 text-primary animate-spin shrink-0" aria-hidden="true" />
-            <span className="font-body text-body-md text-on-surface-variant">
-              Carregando informações da música...
-            </span>
+            <VoicersLoader
+              label="Carregando informações da música..."
+              subtitle="Preparando letra, áudio principal e guias vocais."
+            />
           </section>
         )}
 
         {!loadingSong && loadError && (
           <section
             role="alert"
-            className="bg-surface-container-low rounded-xl p-6 border border-error/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+            className="bg-surface-container-low rounded-2xl p-6 border border-error/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4 vozes-card"
           >
             <div className="flex items-start gap-3">
               <AlertCircle className="w-6 h-6 text-error shrink-0 mt-0.5" aria-hidden="true" />
@@ -605,7 +665,7 @@ export function AdminSongEditorPage() {
             <button
               type="button"
               onClick={() => void loadExistingSong()}
-              className="inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2 rounded-md bg-secondary-container text-on-secondary-container font-label text-label-md shrink-0"
+              className="voicers-btn-secondary inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2 rounded-xl text-on-surface font-label text-label-md shrink-0"
             >
               <RefreshCw className="w-4 h-4" aria-hidden="true" />
               <span>Tentar novamente</span>
@@ -619,7 +679,7 @@ export function AdminSongEditorPage() {
               {/* Coluna Esquerda: Metadados e Letra */}
               <section
                 aria-labelledby="song-info-heading"
-                className="lg:col-span-6 bg-surface-container-low rounded-xl p-5 lg:p-6 border border-outline-variant/50 vozes-card flex flex-col gap-4"
+                className="lg:col-span-6 bg-surface-container-low/95 rounded-2xl p-5 lg:p-6 border border-outline-variant/60 vozes-card flex flex-col gap-4"
               >
                 <h2
                   id="song-info-heading"
@@ -638,7 +698,7 @@ export function AdminSongEditorPage() {
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="Ex.: Bondade de Deus"
-                    className="w-full min-h-12 px-4 py-3 rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-outline font-body text-body-lg focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+                    className="w-full min-h-12 px-4 py-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-outline font-body text-body-lg focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
                   />
                 </label>
 
@@ -650,8 +710,8 @@ export function AdminSongEditorPage() {
                     type="text"
                     value={artistOrVersion}
                     onChange={(e) => setArtistOrVersion(e.target.value)}
-                    placeholder="Ex.: Isaías Saad · Versão da igreja"
-                    className="w-full min-h-12 px-4 py-3 rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-outline font-body text-body-lg focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+                    placeholder="Ex.: Isaías Saad · Versão da equipe"
+                    className="w-full min-h-12 px-4 py-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-outline font-body text-body-lg focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
                   />
                 </label>
 
@@ -665,7 +725,7 @@ export function AdminSongEditorPage() {
                       value={originalKey}
                       onChange={(e) => setOriginalKey(e.target.value)}
                       placeholder="Ex.: G"
-                      className="w-full min-h-12 px-4 py-3 rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-outline font-body text-body-lg focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+                      className="w-full min-h-12 px-4 py-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-outline font-body text-body-lg focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
                     />
                   </label>
 
@@ -680,7 +740,7 @@ export function AdminSongEditorPage() {
                       value={bpmInput}
                       onChange={(e) => setBpmInput(e.target.value)}
                       placeholder="Ex.: 68"
-                      className="w-full min-h-12 px-4 py-3 rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-outline font-body text-body-lg tabular-nums focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+                      className="w-full min-h-12 px-4 py-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-outline font-body text-body-lg tabular-nums focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
                     />
                   </label>
 
@@ -693,7 +753,7 @@ export function AdminSongEditorPage() {
                       value={durationInput}
                       onChange={(e) => setDurationInput(e.target.value)}
                       placeholder="Opcional (04:30)"
-                      className="w-full min-h-12 px-4 py-3 rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-outline font-mono text-body-lg tabular-nums focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+                      className="w-full min-h-12 px-4 py-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-outline font-mono text-body-lg tabular-nums focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
                     />
                   </label>
                 </div>
@@ -707,15 +767,15 @@ export function AdminSongEditorPage() {
                     value={lyrics}
                     onChange={(e) => setLyrics(e.target.value)}
                     placeholder="Cole a letra separando estrofes e refrão com uma linha em branco..."
-                    className="w-full p-4 rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-outline font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+                    className="w-full p-4 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-outline font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
                   />
                 </label>
               </section>
 
-              {/* Coluna Direita: Áudio principal, separação preparada e guias manuais */}
+              {/* Coluna Direita: Áudio principal, separação automática Replicate e guias manuais */}
               <section
                 aria-labelledby="audio-uploads-heading"
-                className="lg:col-span-6 bg-surface-container-low rounded-xl p-5 lg:p-6 border border-outline-variant/50 vozes-card flex flex-col gap-5"
+                className="lg:col-span-6 bg-surface-container-low/95 rounded-2xl p-5 lg:p-6 border border-outline-variant/60 vozes-card flex flex-col gap-5"
               >
                 <div className="flex flex-col gap-1">
                   <h2
@@ -725,12 +785,12 @@ export function AdminSongEditorPage() {
                     Áudio principal e guias vocais
                   </h2>
                   <p className="font-body text-body-md text-on-surface-variant">
-                    Envie a faixa principal e cadastre manualmente quantas guias vocais desejar (como Voz principal ou Backing vocals).
+                    Envie a faixa principal e gere ou cadastre guias vocais (Soprano, Contralto, Tenor, Base ou Voz principal).
                   </p>
                 </div>
 
                 {/* Áudio Principal */}
-                <div className="bg-surface-container rounded-lg p-4 border border-outline-variant/60 flex flex-col gap-3">
+                <div className="bg-surface-container rounded-xl p-4 border border-outline-variant/60 flex flex-col gap-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex flex-col min-w-0">
                       <span className="font-title text-title-md text-on-surface">
@@ -770,7 +830,7 @@ export function AdminSongEditorPage() {
                   {mainUploadError && (
                     <div
                       role="alert"
-                      className="rounded-md bg-error-container p-3 flex items-start gap-2.5 text-on-error-container"
+                      className="rounded-lg bg-error-container p-3 flex items-start gap-2.5 text-on-error-container"
                     >
                       <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
                       <p className="font-body text-body-md">{mainUploadError}</p>
@@ -790,7 +850,7 @@ export function AdminSongEditorPage() {
                       type="button"
                       disabled={mainUploadStatus === 'uploading'}
                       onClick={() => mainFileInputRef.current?.click()}
-                      className="inline-flex items-center justify-center gap-2 min-h-11 flex-1 px-4 py-2 rounded-md bg-surface-container-high text-on-surface border border-outline-variant hover:border-primary font-label text-label-md disabled:opacity-50"
+                      className="voicers-btn-secondary inline-flex items-center justify-center gap-2 min-h-11 flex-1 px-4 py-2 rounded-xl text-on-surface font-label text-label-md disabled:opacity-50"
                     >
                       <Upload className="w-4 h-4" aria-hidden="true" />
                       <span>
@@ -803,7 +863,7 @@ export function AdminSongEditorPage() {
                         type="button"
                         onClick={handleRemoveMainAudio}
                         aria-label="Remover áudio principal"
-                        className="inline-flex items-center justify-center gap-1.5 min-h-11 px-3 py-2 rounded-md bg-surface-container-high text-error border border-outline-variant hover:border-error font-label text-label-md"
+                        className="inline-flex items-center justify-center gap-1.5 min-h-11 px-3 py-2 rounded-xl bg-surface-container-high text-error border border-outline-variant hover:border-error font-label text-label-md"
                       >
                         <Trash2 className="w-4 h-4" aria-hidden="true" />
                         <span>Remover</span>
@@ -812,8 +872,8 @@ export function AdminSongEditorPage() {
                   </div>
                 </div>
 
-                {/* Painel honesto de preparação para Separação Automática de Vocais */}
-                <div className="bg-surface-container rounded-lg p-4 border border-outline-variant/60 flex flex-col gap-3">
+                {/* Painel de Separação Automática de Vocais (Replicate Demucs) */}
+                <div className="bg-surface-container rounded-xl p-4 border border-outline-variant/60 flex flex-col gap-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <AudioWaveform className="w-4 h-4 text-primary" aria-hidden="true" />
@@ -830,19 +890,18 @@ export function AdminSongEditorPage() {
                     >
                       {isSeparationConfigured
                         ? `Ativa (${separationConfig?.provider})`
-                        : 'Separação automática não configurada'}
+                        : 'Não configurada no servidor'}
                     </span>
                   </div>
 
                   <p className="font-body text-body-md text-on-surface-variant">
-                    Quando um serviço externo estiver conectado no servidor, o MP3 principal poderá gerar faixas de{' '}
-                    <strong className="text-on-surface">Voz principal</strong>,{' '}
-                    <strong className="text-on-surface">Backing vocals</strong> e{' '}
-                    <strong className="text-on-surface">Instrumental</strong>. A separação automática pode misturar vozes de apoio entre si e não garante isolamento individual de soprano, contralto ou tenor.
+                    Com o provedor Replicate Demucs configurado no servidor, o áudio principal gera automaticamente as faixas de{' '}
+                    <strong className="text-on-surface">Vocais isolados</strong> e{' '}
+                    <strong className="text-on-surface">Instrumental</strong> direto nas guias abaixo.
                   </p>
 
-                  {latestJob && (
-                    <div className="rounded-md bg-surface-container-low p-3 border border-outline-variant/50 flex items-center justify-between gap-2">
+                  {latestJob && !isPollingSeparation && (
+                    <div className="rounded-lg bg-surface-container-low p-3 border border-outline-variant/50 flex items-center justify-between gap-2">
                       <span className="font-label text-label-sm text-on-surface-variant">
                         Último processamento registrado:
                       </span>
@@ -860,10 +919,20 @@ export function AdminSongEditorPage() {
                     </div>
                   )}
 
-                  {separationFeedback && (
+                  {isPollingSeparation && (
+                    <div className="rounded-xl bg-surface-container-high border border-primary/45 px-4 py-3">
+                      <VoicersLoader
+                        compact
+                        label="Separando faixas de voz e instrumental..."
+                        subtitle="Isso leva cerca de 30 a 90 segundos. As guias aparecerão automaticamente."
+                      />
+                    </div>
+                  )}
+
+                  {separationFeedback && !isPollingSeparation && (
                     <div
                       role="status"
-                      className="rounded-md bg-surface-container-high border border-outline-variant p-3 flex items-start gap-2.5"
+                      className="rounded-lg bg-surface-container-high border border-outline-variant p-3 flex items-start gap-2.5"
                     >
                       <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
                       <p className="font-body text-body-md text-on-surface">
@@ -875,14 +944,23 @@ export function AdminSongEditorPage() {
                   {isSeparationConfigured ? (
                     <button
                       type="button"
-                      disabled={!isEditing || !mainAudioPath || startingSeparation}
+                      disabled={
+                        !isEditing ||
+                        !mainAudioPath ||
+                        startingSeparation ||
+                        isPollingSeparation
+                      }
                       onClick={() => void handleTriggerSeparation()}
-                      className="inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2 rounded-md bg-secondary-container text-on-secondary-container hover:bg-primary hover:text-on-primary font-label text-label-md disabled:opacity-45"
+                      className="voicers-btn-primary inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2.5 rounded-xl font-label text-label-md disabled:opacity-45"
                     >
-                      {startingSeparation ? (
+                      {startingSeparation || isPollingSeparation ? (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                          <span>Enviando para fila...</span>
+                          <span>
+                            {isPollingSeparation
+                              ? 'Processando no servidor...'
+                              : 'Enviando para fila...'}
+                          </span>
                         </>
                       ) : (
                         <>
@@ -899,22 +977,23 @@ export function AdminSongEditorPage() {
                     </button>
                   ) : (
                     <p className="font-body text-label-sm text-on-surface-variant">
-                      Enquanto nenhum provedor pago estiver conectado, você pode separar no seu próprio computador gratuitamente (com Demucs ou UVR5) e enviar as faixas manualmente abaixo. Consulte o guia do projeto.
+                      Adicione <code className="font-mono">VOCAL_SEPARATION_API_KEY</code> (Replicate) e{' '}
+                      <code className="font-mono">SUPABASE_SERVICE_ROLE_KEY</code> no Netlify para ativar, ou envie suas guias manualmente abaixo.
                     </p>
                   )}
                 </div>
 
-                {/* Guias Vocais Dinâmicas (Upload Manual Preservar) */}
+                {/* Guias Vocais Dinâmicas (Upload Manual Preservado) */}
                 <div className="flex flex-col gap-3">
                   {guides.map((guide) => (
                     <div
                       key={guide.localId}
                       className={
                         guide.uploadStatus === 'error'
-                          ? 'bg-surface-container rounded-lg p-4 border border-error/50 flex flex-col gap-3'
+                          ? 'bg-surface-container rounded-xl p-4 border border-error/50 flex flex-col gap-3'
                           : guide.uploadStatus === 'uploading'
-                            ? 'bg-surface-container rounded-lg p-4 border border-primary/50 flex flex-col gap-3'
-                            : 'bg-surface-container rounded-lg p-4 border border-outline-variant/60 flex flex-col gap-3'
+                            ? 'bg-surface-container rounded-xl p-4 border border-primary/50 flex flex-col gap-3'
+                            : 'bg-surface-container rounded-xl p-4 border border-outline-variant/60 flex flex-col gap-3'
                       }
                     >
                       <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
@@ -929,8 +1008,8 @@ export function AdminSongEditorPage() {
                             onChange={(e) =>
                               handleGuideNameChange(guide.localId, e.target.value)
                             }
-                            placeholder="Ex.: Voz principal, Backing vocals"
-                            className="w-full min-h-11 px-3 py-2 rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+                            placeholder="Ex.: Voz principal, Soprano, Contralto"
+                            className="w-full min-h-11 px-3 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
                           />
                         </label>
 
@@ -946,7 +1025,7 @@ export function AdminSongEditorPage() {
                                 e.target.value as TrackRole
                               )
                             }
-                            className="w-full min-h-11 px-3 py-2 rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+                            className="w-full min-h-11 px-3 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
                           >
                             {ROLE_OPTIONS.map((opt) => (
                               <option key={opt.value} value={opt.value}>
@@ -960,7 +1039,7 @@ export function AdminSongEditorPage() {
                           type="button"
                           onClick={() => handleRemoveGuide(guide.localId)}
                           aria-label={`Remover guia ${guide.name || 'vocal'}`}
-                          className="inline-flex items-center justify-center w-full sm:w-11 h-11 rounded-md bg-surface-container-high text-error border border-outline-variant hover:border-error shrink-0 sm:col-span-1"
+                          className="inline-flex items-center justify-center w-full sm:w-11 h-11 rounded-lg bg-surface-container-high text-error border border-outline-variant hover:border-error shrink-0 sm:col-span-1"
                         >
                           <Trash2 className="w-4 h-4" aria-hidden="true" />
                         </button>
@@ -1001,7 +1080,7 @@ export function AdminSongEditorPage() {
                       {guide.uploadError && (
                         <div
                           role="alert"
-                          className="rounded-md bg-error-container p-3 flex items-start gap-2.5 text-on-error-container"
+                          className="rounded-lg bg-error-container p-3 flex items-start gap-2.5 text-on-error-container"
                         >
                           <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
                           <p className="font-body text-body-md">
@@ -1010,7 +1089,7 @@ export function AdminSongEditorPage() {
                         </div>
                       )}
 
-                      <label className="inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2 rounded-md bg-surface-container-high text-on-surface border border-outline-variant hover:border-primary font-label text-label-md cursor-pointer">
+                      <label className="voicers-btn-secondary inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2 rounded-xl text-on-surface font-label text-label-md cursor-pointer">
                         <Upload className="w-4 h-4" aria-hidden="true" />
                         <span>
                           {guide.audioPath ? 'Substituir arquivo' : 'Escolher áudio da guia'}
@@ -1031,7 +1110,7 @@ export function AdminSongEditorPage() {
                   <button
                     type="button"
                     onClick={handleAddGuide}
-                    className="inline-flex items-center justify-center gap-2 min-h-12 px-4 py-3 rounded-md bg-surface-container text-on-surface border border-outline-variant hover:border-primary font-label text-label-lg"
+                    className="voicers-btn-secondary inline-flex items-center justify-center gap-2 min-h-12 px-4 py-3 rounded-xl text-on-surface font-label text-label-lg"
                   >
                     <Plus className="w-5 h-5" aria-hidden="true" />
                     <span>Adicionar guia vocal</span>
@@ -1043,7 +1122,7 @@ export function AdminSongEditorPage() {
             {formError && (
               <div
                 role="alert"
-                className="rounded-md bg-error-container p-4 flex items-start gap-3 text-on-error-container"
+                className="rounded-xl bg-error-container p-4 flex items-start gap-3 text-on-error-container"
               >
                 <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
                 <p className="font-body text-body-md">{formError}</p>
@@ -1053,7 +1132,7 @@ export function AdminSongEditorPage() {
             {saveSuccess && (
               <div
                 role="status"
-                className="rounded-md bg-success p-4 flex items-center justify-between gap-3 text-on-success"
+                className="rounded-xl bg-success p-4 flex items-center justify-between gap-3 text-on-success"
               >
                 <div className="flex items-center gap-2.5">
                   <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />
@@ -1072,7 +1151,7 @@ export function AdminSongEditorPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center justify-center gap-2 min-h-12 flex-1 sm:flex-initial sm:min-w-60 px-6 py-3 rounded-md bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container vozes-cta-glow font-label text-label-lg disabled:opacity-50"
+                className="voicers-btn-primary inline-flex items-center justify-center gap-2 min-h-12 flex-1 sm:flex-initial sm:min-w-60 px-6 py-3 rounded-xl font-label text-label-lg disabled:opacity-50"
               >
                 {saving ? (
                   <>
@@ -1091,7 +1170,7 @@ export function AdminSongEditorPage() {
 
               <Link
                 to="/admin"
-                className="inline-flex items-center justify-center min-h-12 px-5 py-3 rounded-md bg-surface-container text-on-surface border border-outline-variant hover:border-primary/60 font-label text-label-lg"
+                className="voicers-btn-secondary inline-flex items-center justify-center min-h-12 px-5 py-3 rounded-xl text-on-surface font-label text-label-lg"
               >
                 Cancelar
               </Link>

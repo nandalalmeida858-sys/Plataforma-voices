@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import {
   AlertCircle,
   ArrowLeft,
@@ -13,9 +14,9 @@ import {
   Shield,
 } from 'lucide-react';
 import { ConfigNotice } from '../components/ConfigNotice';
+import { LoginAtmosphericBackground } from '../components/LoginAtmosphericBackground';
 import { ThemeSelector } from '../components/ThemeSelector';
 import { useAuth } from '../contexts/AuthContext';
-import { useVozesEntrance } from '../lib/useVozesMotion';
 
 export function LoginPage() {
   const {
@@ -28,9 +29,6 @@ export function LoginPage() {
   } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const containerRef = useRef<HTMLDivElement | null>(null);
-
-  useVozesEntrance(containerRef, []);
 
   const redirectTo =
     (location.state as { from?: string } | null)?.from || '/inicio';
@@ -112,15 +110,14 @@ export function LoginPage() {
   };
 
   return (
-    <div
-      ref={containerRef}
-      className="min-h-screen bg-surface vozes-ambient-canvas text-on-surface flex flex-col"
-    >
+    <div className="relative min-h-screen bg-surface vozes-ambient-canvas text-on-surface flex flex-col overflow-hidden">
+      <LoginAtmosphericBackground />
+
       {/* Topo discreto com retorno e tema */}
-      <header className="w-full max-w-5xl mx-auto px-5 lg:px-8 pt-5 flex items-center justify-between gap-3">
+      <header className="relative z-10 w-full max-w-5xl mx-auto px-5 lg:px-8 pt-5 flex items-center justify-between gap-3">
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 min-h-10 px-3 py-1.5 rounded-md bg-surface-container-low border border-outline-variant/50 text-on-surface-variant hover:text-on-surface hover:border-primary/50 font-label text-label-md transition-colors"
+          className="voicers-btn-secondary inline-flex items-center gap-1.5 min-h-10 px-3.5 py-1.5 rounded-lg text-on-surface font-label text-label-md"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           <span>Apresentação</span>
@@ -129,22 +126,35 @@ export function LoginPage() {
         <ThemeSelector compact />
       </header>
 
-      <main className="flex-1 flex flex-col items-center justify-center px-5 py-8">
-        <div className="w-full max-w-md flex flex-col gap-6">
+      <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-5 py-8">
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          className="w-full max-w-md flex flex-col gap-6"
+        >
           {/* Marca e boas-vindas */}
-          <header data-motion="hero" className="flex flex-col items-center text-center gap-4">
-            <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-primary/25 via-secondary-container to-electric/20 text-primary flex items-center justify-center border border-primary/30 shadow-sm">
+          <header className="flex flex-col items-center text-center gap-4">
+            <div
+              className="w-16 h-16 rounded-2xl text-white flex items-center justify-center shadow-lg"
+              style={{
+                backgroundImage:
+                  'linear-gradient(135deg, #1D63FF 0%, #FF5722 55%, #FF9100 100%)',
+                boxShadow:
+                  '0 12px 28px -8px rgba(29, 99, 255, 0.55), 0 6px 16px -6px rgba(255, 87, 34, 0.4)',
+              }}
+            >
               <AudioLines className="w-8 h-8" aria-hidden="true" />
             </div>
             <div className="flex flex-col gap-2">
-              <h1 className="font-display text-display-lg-mobile lg:text-display-lg text-on-surface">
-                Vozes
+              <h1 className="font-display text-display-lg-mobile lg:text-display-lg text-on-surface tracking-wide">
+                Voicers
               </h1>
-              <p className="font-title text-title-md text-primary">
-                Bem-vindo à equipe de louvor
+              <p className="font-title text-title-md voicers-gradient-text">
+                Sua voz no tom certo
               </p>
               <p className="font-body text-body-md text-on-surface-variant text-pretty max-w-sm">
-                Entre com sua conta para acessar as músicas, guias vocais, letras e treinos.
+                Entre com sua conta para acessar as músicas, divisões vocais, letras e treinos.
               </p>
             </div>
           </header>
@@ -153,9 +163,8 @@ export function LoginPage() {
 
           {/* Cartão de acesso */}
           <section
-            data-motion="hero"
             aria-label="Formulário de acesso"
-            className="bg-surface-container-low rounded-xl p-6 border border-outline-variant/60 vozes-card flex flex-col gap-5"
+            className="bg-surface-container-low/95 backdrop-blur-md rounded-2xl p-6 border border-outline-variant/70 vozes-card flex flex-col gap-5"
           >
             <form className="flex flex-col gap-5" onSubmit={handleSubmit} noValidate>
               <label className="flex flex-col gap-2 w-full">
@@ -171,7 +180,7 @@ export function LoginPage() {
                   onChange={(e) => setEmail(e.target.value)}
                   disabled={!isConfigured || submitting}
                   placeholder="seu.email@igreja.org.br"
-                  className="w-full min-h-12 px-4 py-3 rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-outline font-body text-body-lg focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none disabled:opacity-60"
+                  className="w-full min-h-12 px-4 py-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-outline font-body text-body-lg focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none disabled:opacity-60"
                 />
               </label>
 
@@ -192,12 +201,12 @@ export function LoginPage() {
                     onChange={(e) => setPassword(e.target.value)}
                     disabled={!isConfigured || submitting}
                     placeholder="Digite sua senha"
-                    className="w-full min-h-12 pl-4 pr-28 py-3 rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-outline font-body text-body-lg focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none disabled:opacity-60"
+                    className="w-full min-h-12 pl-4 pr-28 py-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-outline font-body text-body-lg focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none disabled:opacity-60"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className="absolute right-2 inline-flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-sm text-primary hover:bg-surface-container-high font-label text-label-md"
+                    className="absolute right-2 inline-flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-md text-primary hover:bg-surface-container-high font-label text-label-md"
                   >
                     {showPassword ? (
                       <>
@@ -231,7 +240,7 @@ export function LoginPage() {
               {errorMessage && (
                 <div
                   role="alert"
-                  className="rounded-md bg-error-container p-3.5 flex items-start gap-2.5 text-on-error-container"
+                  className="rounded-lg bg-error-container p-3.5 flex items-start gap-2.5 text-on-error-container"
                 >
                   <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
                   <p className="font-body text-body-md">{errorMessage}</p>
@@ -241,7 +250,7 @@ export function LoginPage() {
               <button
                 type="submit"
                 disabled={!isConfigured || submitting}
-                className="inline-flex items-center justify-center gap-2 min-h-12 w-full px-6 py-3 rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container hover:text-on-primary-container vozes-cta-glow disabled:opacity-50 disabled:cursor-not-allowed"
+                className="voicers-btn-primary inline-flex items-center justify-center gap-2 min-h-12 w-full px-6 py-3 rounded-lg font-label text-label-lg disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {submitting ? (
                   <>
@@ -279,7 +288,7 @@ export function LoginPage() {
                   disabled={!isConfigured || resetSending}
                   placeholder="seu.email@igreja.org.br"
                   aria-label="E-mail para recuperação de senha"
-                  className="w-full min-h-11 px-4 py-2.5 rounded-md bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-outline font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none disabled:opacity-60"
+                  className="w-full min-h-11 px-4 py-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-outline font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none disabled:opacity-60"
                 />
 
                 {resetFeedback && (
@@ -287,8 +296,8 @@ export function LoginPage() {
                     role={resetFeedback.type === 'error' ? 'alert' : 'status'}
                     className={
                       resetFeedback.type === 'error'
-                        ? 'rounded-md bg-error-container p-3 flex items-start gap-2.5 text-on-error-container'
-                        : 'rounded-md bg-surface-container-high border border-success/50 p-3 flex items-start gap-2.5 text-on-surface'
+                        ? 'rounded-lg bg-error-container p-3 flex items-start gap-2.5 text-on-error-container'
+                        : 'rounded-lg bg-surface-container-high border border-success/50 p-3 flex items-start gap-2.5 text-on-surface'
                     }
                   >
                     {resetFeedback.type === 'error' ? (
@@ -303,7 +312,7 @@ export function LoginPage() {
                 <button
                   type="submit"
                   disabled={!isConfigured || resetSending}
-                  className="inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2 rounded-md bg-secondary-container text-on-secondary-container hover:bg-primary hover:text-on-primary font-label text-label-md disabled:opacity-50"
+                  className="voicers-btn-secondary inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2 rounded-lg text-on-surface font-label text-label-md disabled:opacity-50"
                 >
                   {resetSending ? (
                     <>
@@ -321,19 +330,19 @@ export function LoginPage() {
             )}
           </section>
 
-          <footer data-motion="hero" className="flex flex-col items-center gap-3 text-center">
+          <footer className="flex flex-col items-center gap-3 text-center">
             <p className="font-body text-body-md text-on-surface-variant">
-              Primeiro acesso? Seu usuário é liberado pela coordenação da igreja.
+              Primeiro acesso? Seu usuário é liberado pela coordenação da equipe.
             </p>
             <Link
               to="/admin"
-              className="inline-flex items-center gap-1.5 min-h-10 px-3 py-1.5 rounded-md text-on-surface-variant hover:text-primary hover:bg-surface-container font-label text-label-md transition-colors"
+              className="inline-flex items-center gap-1.5 min-h-10 px-3 py-1.5 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container font-label text-label-md transition-colors"
             >
               <Shield className="w-4 h-4" aria-hidden="true" />
               <span>Acesso administrativo</span>
             </Link>
           </footer>
-        </div>
+        </motion.div>
       </main>
     </div>
   );

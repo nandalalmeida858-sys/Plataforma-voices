@@ -6,7 +6,6 @@ import {
   Check,
   Home,
   Info,
-  Loader2,
   Pause,
   Play,
   RefreshCw,
@@ -18,6 +17,7 @@ import {
 import { AppShell } from '../components/AppShell';
 import { SongArtwork } from '../components/SongArtwork';
 import { ThemeSelector } from '../components/ThemeSelector';
+import { VoicersLoader } from '../components/VoicersLoader';
 import { MetronomeEngine } from '../lib/audioEngine';
 import { formatDuration, translateSupabaseError } from '../lib/formatters';
 import {
@@ -34,7 +34,6 @@ import {
   fetchLatestSeparationJob,
   fetchSongById,
 } from '../lib/songsService';
-import { useVozesEntrance } from '../lib/useVozesMotion';
 import type { SeparationJob, SongWithGuides, TrackRole } from '../types/database';
 
 interface AudioTrackOption {
@@ -45,9 +44,10 @@ interface AudioTrackOption {
   storagePath: string;
 }
 
+const SEMITONE_PRESETS = [-3, -2, -1, 0, 1, 2, 3];
+
 export function PracticePage() {
   const { id } = useParams<{ id: string }>();
-  const mainRef = useRef<HTMLElement | null>(null);
 
   const [song, setSong] = useState<SongWithGuides | null>(null);
   const [latestJob, setLatestJob] = useState<SeparationJob | null>(null);
@@ -120,8 +120,6 @@ export function PracticePage() {
   useEffect(() => {
     void loadSong();
   }, [loadSong]);
-
-  useVozesEntrance(mainRef, [loadingSong]);
 
   // Inicializa o motor de transposição AudioWorklet uma vez
   useEffect(() => {
@@ -480,11 +478,11 @@ export function PracticePage() {
   };
 
   const topBar = (
-    <header className="px-5 lg:px-8 py-3.5 border-b border-outline-variant/40 bg-surface-container-lowest/75 backdrop-blur-md sticky top-0 z-20">
+    <header className="px-5 lg:px-8 py-3.5 border-b border-outline-variant/40 bg-surface-container-lowest/85 backdrop-blur-md sticky top-0 z-20">
       <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/musicas"
-          className="inline-flex items-center gap-2 min-h-11 px-3.5 py-2 rounded-md bg-surface-container text-on-surface hover:bg-surface-container-high border border-outline-variant/40 font-label text-label-md"
+          className="voicers-btn-secondary inline-flex items-center gap-2 min-h-11 px-3.5 py-2 rounded-xl text-on-surface font-label text-label-md"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           <span>Voltar à biblioteca</span>
@@ -496,7 +494,7 @@ export function PracticePage() {
           </div>
           <Link
             to="/inicio"
-            className="inline-flex items-center gap-2 min-h-11 px-3.5 py-2 rounded-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-md"
+            className="inline-flex items-center gap-2 min-h-11 px-3.5 py-2 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label text-label-md"
           >
             <Home className="w-4 h-4" aria-hidden="true" />
             <span>Início</span>
@@ -527,31 +525,23 @@ export function PracticePage() {
 
   return (
     <AppShell activeNav="musicas" topSlot={topBar}>
-      <main
-        ref={mainRef}
-        className="w-full max-w-6xl mx-auto px-5 lg:px-8 py-6 flex flex-col gap-6"
-      >
+      <main className="w-full max-w-6xl mx-auto px-5 lg:px-8 py-6 flex flex-col gap-6">
         {loadingSong && (
           <section
             aria-busy="true"
-            className="bg-surface-container rounded-xl p-6 border border-outline-variant/50 flex items-center gap-4"
+            className="bg-surface-container-low rounded-2xl p-6 border border-outline-variant/60 vozes-card flex items-center"
           >
-            <Loader2 className="w-7 h-7 text-primary animate-spin shrink-0" aria-hidden="true" />
-            <div className="flex flex-col gap-0.5">
-              <span className="font-title text-title-md text-on-surface">
-                Carregando música...
-              </span>
-              <span className="font-body text-body-md text-on-surface-variant">
-                Preparando letra e faixas de áudio.
-              </span>
-            </div>
+            <VoicersLoader
+              label="Carregando música..."
+              subtitle="Preparando letra e faixas de áudio."
+            />
           </section>
         )}
 
         {!loadingSong && songError && (
           <section
             role="alert"
-            className="bg-surface-container-low rounded-xl p-6 border border-error/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+            className="bg-surface-container-low rounded-2xl p-6 border border-error/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4 vozes-card"
           >
             <div className="flex items-start gap-3">
               <AlertCircle className="w-6 h-6 text-error shrink-0 mt-0.5" aria-hidden="true" />
@@ -568,14 +558,14 @@ export function PracticePage() {
               <button
                 type="button"
                 onClick={() => void loadSong()}
-                className="inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2 rounded-md bg-secondary-container text-on-secondary-container hover:bg-primary hover:text-on-primary font-label text-label-md"
+                className="voicers-btn-secondary inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2 rounded-xl text-on-surface font-label text-label-md"
               >
                 <RefreshCw className="w-4 h-4" aria-hidden="true" />
                 <span>Tentar novamente</span>
               </button>
               <Link
                 to="/musicas"
-                className="inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2 rounded-md bg-surface-container-high text-on-surface font-label text-label-md"
+                className="voicers-btn-primary inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2 rounded-xl font-label text-label-md"
               >
                 <span>Voltar à biblioteca</span>
               </Link>
@@ -586,10 +576,10 @@ export function PracticePage() {
         {!loadingSong && song && (
           <>
             {/* Cabeçalho da música */}
-            <section data-motion="hero" className="flex items-center gap-4 lg:gap-5">
+            <section className="flex items-center gap-4 lg:gap-5">
               <SongArtwork size="lg" title={song.title} />
               <div className="flex flex-col gap-1.5 min-w-0">
-                <h1 className="font-headline text-headline-md lg:text-headline-lg text-on-surface text-balance">
+                <h1 className="font-display text-headline-md lg:text-headline-lg text-on-surface text-balance tracking-wide">
                   {song.title}
                 </h1>
                 {song.artist_or_version && (
@@ -597,21 +587,15 @@ export function PracticePage() {
                     {song.artist_or_version}
                   </p>
                 )}
-                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 pt-0.5 font-label text-label-sm text-on-surface-variant tabular-nums">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 font-mono text-label-sm text-on-surface-variant tabular-nums">
                   {song.original_key && (
-                    <span className="font-mono px-2.5 py-0.5 rounded-md bg-surface-container border border-outline-variant/50 text-on-surface">
+                    <span className="text-on-surface">
                       Tom original: {song.original_key}
                     </span>
                   )}
-                  {song.bpm && (
-                    <span className="font-mono px-2.5 py-0.5 rounded-md bg-surface-container border border-outline-variant/50 text-on-surface">
-                      {song.bpm} BPM
-                    </span>
-                  )}
+                  {song.bpm && <span>{song.bpm} BPM</span>}
                   {formatDuration(song.duration_seconds) && (
-                    <span className="font-mono">
-                      {formatDuration(song.duration_seconds)}
-                    </span>
+                    <span>{formatDuration(song.duration_seconds)}</span>
                   )}
                 </div>
               </div>
@@ -688,9 +672,8 @@ export function PracticePage() {
 
                 {/* Player de Áudio */}
                 <section
-                  data-motion="item"
                   aria-label="Player de áudio"
-                  className="bg-surface-container-low rounded-xl p-5 border border-primary/45 vozes-player-card flex flex-col gap-4"
+                  className="bg-surface-container-low/95 rounded-2xl p-5 border border-primary/45 vozes-player-card flex flex-col gap-4"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex flex-col gap-1 min-w-0">
@@ -705,7 +688,7 @@ export function PracticePage() {
                     </div>
 
                     {activeTrack && (
-                      <span className="font-label text-label-sm px-2.5 py-1 rounded-md bg-secondary-container text-on-secondary-container border border-primary/25 shrink-0">
+                      <span className="font-label text-label-sm text-secondary shrink-0">
                         {activeTrack.roleLabel}
                       </span>
                     )}
@@ -713,7 +696,7 @@ export function PracticePage() {
 
                   {/* Indicador claro do tom ativo no player */}
                   {activeTrack && (
-                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-surface-container px-3 py-2 border border-outline-variant/40">
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface-container px-3.5 py-2.5 border border-outline-variant/50">
                       <span className="font-label text-label-sm text-on-surface-variant">
                         Afinação da reprodução
                       </span>
@@ -730,26 +713,22 @@ export function PracticePage() {
                   )}
 
                   {(audioLoading || pitchPreparing) && (
-                    <div
-                      role="status"
-                      className="flex items-center gap-3 p-3 rounded-md bg-surface-container-high border border-primary/40"
-                    >
-                      <Loader2
-                        className="w-4 h-4 text-primary animate-spin shrink-0"
-                        aria-hidden="true"
+                    <div className="rounded-xl bg-surface-container-high border border-primary/40 px-4 py-2.5">
+                      <VoicersLoader
+                        compact
+                        label={
+                          pitchPreparing
+                            ? 'Preparando áudio para mudança de tom...'
+                            : 'Carregando áudio...'
+                        }
                       />
-                      <span className="font-body text-body-md text-on-surface">
-                        {pitchPreparing
-                          ? 'Preparando áudio para mudança de tom...'
-                          : 'Carregando áudio...'}
-                      </span>
                     </div>
                   )}
 
                   {!activeTrack && !audioLoading && (
                     <div
                       role="status"
-                      className="flex items-start gap-3 p-3.5 rounded-md bg-surface-container border border-outline-variant"
+                      className="flex items-start gap-3 p-3.5 rounded-xl bg-surface-container border border-outline-variant"
                     >
                       <VolumeX
                         className="w-5 h-5 text-on-surface-variant shrink-0 mt-0.5"
@@ -764,7 +743,7 @@ export function PracticePage() {
                   {audioError && (
                     <div
                       role="alert"
-                      className="flex items-start gap-3 p-3 rounded-md bg-error-container border border-error/40 text-on-error-container"
+                      className="flex items-start gap-3 p-3 rounded-xl bg-error-container border border-error/40 text-on-error-container"
                     >
                       <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
                       <p className="font-body text-body-md">{audioError}</p>
@@ -786,7 +765,7 @@ export function PracticePage() {
                       disabled={!signedUrl || effectiveDuration <= 0 || pitchPreparing}
                       aria-label="Progresso da faixa"
                       onChange={(e) => handleSeek(Number(e.target.value))}
-                      className="w-full accent-primary cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="w-full accent-[#FF5722] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                     />
                     <div className="flex items-center justify-between">
                       <span className="font-mono text-mono-md text-on-surface-variant tabular-nums">
@@ -798,12 +777,12 @@ export function PracticePage() {
                     </div>
                   </div>
 
-                  {/* Botão Play/Pause */}
+                  {/* Botão Play/Pause com gradiente Voicers */}
                   <button
                     type="button"
                     disabled={!signedUrl || Boolean(audioError) || pitchPreparing}
                     onClick={() => void handleTogglePlay()}
-                    className="inline-flex items-center justify-center gap-2 min-h-12 w-full px-6 py-3 rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container hover:text-on-primary-container vozes-cta-glow disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="voicers-btn-primary inline-flex items-center justify-center gap-2 min-h-12 w-full px-6 py-3 rounded-xl font-label text-label-lg disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     {isPlaying ? (
                       <>
@@ -823,11 +802,10 @@ export function PracticePage() {
                   </button>
                 </section>
 
-                {/* Seletor de Faixa Principal e Guias Vocais */}
+                {/* Seletor de Faixa Principal e Guias Vocais (.voicers-pill-btn) */}
                 <section
-                  data-motion="item"
                   aria-labelledby="vocal-guide-heading"
-                  className="bg-surface-container-low rounded-xl p-5 border border-outline-variant/50 vozes-card flex flex-col gap-4"
+                  className="bg-surface-container-low/95 rounded-2xl p-5 border border-outline-variant/60 vozes-card flex flex-col gap-4"
                 >
                   <div className="flex flex-col gap-1">
                     <h2
@@ -837,25 +815,22 @@ export function PracticePage() {
                       Áudio principal e guias vocais
                     </h2>
                     <p className="font-body text-body-md text-on-surface-variant">
-                      Alterne entre a faixa principal, voz principal e backing vocals sem perder a posição da música.
+                      Alterne entre a faixa principal, voz principal e guias de voz sem perder a posição da música.
                     </p>
                   </div>
 
                   {isJobRunning && (
-                    <div
-                      role="status"
-                      className="rounded-md bg-surface-container border border-primary/40 p-3.5 flex items-center gap-3"
-                    >
-                      <Loader2 className="w-4 h-4 text-primary animate-spin shrink-0" aria-hidden="true" />
-                      <span className="font-body text-body-md text-on-surface">
-                        Separação de faixas vocais em processamento pela administração...
-                      </span>
+                    <div className="rounded-xl bg-surface-container border border-primary/40 px-4 py-2.5">
+                      <VoicersLoader
+                        compact
+                        label="Separação de faixas vocais em processamento..."
+                      />
                     </div>
                   )}
 
                   {tracks.length > 0 && (
                     <div
-                      className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+                      className="flex flex-wrap gap-2.5"
                       role="group"
                       aria-label="Seleção de faixa de áudio"
                     >
@@ -866,26 +841,14 @@ export function PracticePage() {
                             key={track.id}
                             type="button"
                             aria-pressed={isSelected}
+                            data-active={isSelected ? 'true' : 'false'}
                             onClick={() => handleSelectTrack(track.id)}
-                            className={
-                              isSelected
-                                ? 'flex flex-col items-start gap-1 min-h-14 px-4 py-3 rounded-md bg-primary text-on-primary border border-primary text-left shadow-sm'
-                                : 'flex flex-col items-start gap-1 min-h-14 px-4 py-3 rounded-md bg-surface-container text-on-surface border border-outline-variant/70 hover:border-primary/60 text-left'
-                            }
+                            className="voicers-pill-btn inline-flex items-center gap-2 min-h-11 px-5 py-2.5 bg-surface-container text-on-surface border border-outline-variant/70 font-label text-label-md"
                           >
-                            <span className="inline-flex items-center gap-1.5 font-label text-label-lg w-full justify-between">
-                              <span className="truncate">{track.label}</span>
-                              {isSelected && (
-                                <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
-                              )}
-                            </span>
-                            <span
-                              className={`font-label text-label-sm ${
-                                isSelected ? 'opacity-90' : 'text-on-surface-variant'
-                              }`}
-                            >
-                              {track.roleLabel}
-                            </span>
+                            {isSelected && (
+                              <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
+                            )}
+                            <span>{track.label}</span>
                           </button>
                         );
                       })}
@@ -895,7 +858,7 @@ export function PracticePage() {
                   {song.song_guides.length === 0 && !isJobRunning && (
                     <div
                       role="status"
-                      className="rounded-md bg-surface-container border border-outline-variant/60 p-4 flex items-start gap-3"
+                      className="rounded-xl bg-surface-container border border-outline-variant/60 p-4 flex items-start gap-3"
                     >
                       <Info
                         className="w-5 h-5 text-tertiary shrink-0 mt-0.5"
@@ -915,10 +878,9 @@ export function PracticePage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
                   {/* Controle de Transposição Real */}
                   <section
-                    data-motion="item"
                     aria-labelledby="key-control-heading"
-                    className={`bg-surface-container-low rounded-xl p-5 border vozes-card flex flex-col gap-3.5 ${
-                      semitones !== 0 ? 'border-primary/60' : 'border-outline-variant/50'
+                    className={`bg-surface-container-low/95 rounded-2xl p-5 border vozes-card flex flex-col gap-4 ${
+                      semitones !== 0 ? 'border-primary/60' : 'border-outline-variant/60'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -931,7 +893,7 @@ export function PracticePage() {
                           Transposição de tom
                         </h2>
                       </div>
-                      <span className="font-mono text-label-sm px-2.5 py-0.5 rounded-md bg-secondary-container text-on-secondary-container">
+                      <span className="font-mono text-label-sm text-on-surface-variant">
                         −1,5 a +1,5 tom
                       </span>
                     </div>
@@ -946,7 +908,7 @@ export function PracticePage() {
                         }
                         onClick={() => void handleChangeSemitones(semitones - 1)}
                         aria-label="Diminuir meio tom"
-                        className="inline-flex items-center justify-center w-12 h-12 rounded-md bg-surface-container text-on-surface border border-outline-variant hover:border-primary font-headline text-headline-sm disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="voicers-btn-secondary inline-flex items-center justify-center w-12 h-12 rounded-xl text-on-surface font-headline text-headline-sm disabled:opacity-40 disabled:cursor-not-allowed"
                       >
                         −
                       </button>
@@ -985,16 +947,41 @@ export function PracticePage() {
                         }
                         onClick={() => void handleChangeSemitones(semitones + 1)}
                         aria-label="Aumentar meio tom"
-                        className="inline-flex items-center justify-center w-12 h-12 rounded-md bg-surface-container text-on-surface border border-outline-variant hover:border-primary font-headline text-headline-sm disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="voicers-btn-secondary inline-flex items-center justify-center w-12 h-12 rounded-xl text-on-surface font-headline text-headline-sm disabled:opacity-40 disabled:cursor-not-allowed"
                       >
                         +
                       </button>
                     </div>
 
+                    {/* Atalhos de semitom com .voicers-pill-btn */}
+                    <div
+                      className="flex flex-wrap items-center justify-center gap-1.5"
+                      role="group"
+                      aria-label="Seleção rápida de semitons"
+                    >
+                      {SEMITONE_PRESETS.map((st) => {
+                        const active = semitones === st;
+                        const label = st === 0 ? 'Orig.' : st > 0 ? `+${st}` : `${st}`;
+                        return (
+                          <button
+                            key={st}
+                            type="button"
+                            aria-pressed={active}
+                            data-active={active ? 'true' : 'false'}
+                            disabled={!signedUrl || pitchPreparing}
+                            onClick={() => void handleChangeSemitones(st)}
+                            className="voicers-pill-btn min-h-9 px-3 py-1 bg-surface-container text-on-surface border border-outline-variant/60 font-mono text-label-sm tabular-nums disabled:opacity-40 disabled:cursor-not-allowed"
+                          >
+                            {label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
                     {pitchError ? (
                       <div
                         role="alert"
-                        className="rounded-md bg-error-container p-3 flex items-start gap-2.5 text-on-error-container"
+                        className="rounded-xl bg-error-container p-3 flex items-start gap-2.5 text-on-error-container"
                       >
                         <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                         <p className="font-body text-body-md">{pitchError}</p>
@@ -1006,12 +993,11 @@ export function PracticePage() {
                     )}
                   </section>
 
-                  {/* Controle de Andamento (Metrônomo funcional via Web Audio API) */}
+                  {/* Controle de Andamento (Metrônomo funcional com .voicers-switch) */}
                   <section
-                    data-motion="item"
                     aria-labelledby="tempo-control-heading"
-                    className={`bg-surface-container-low rounded-xl p-5 border vozes-card flex flex-col gap-3.5 ${
-                      metronomeOn ? 'border-primary/60' : 'border-outline-variant/50'
+                    className={`bg-surface-container-low/95 rounded-2xl p-5 border vozes-card flex flex-col gap-4 ${
+                      metronomeOn ? 'border-secondary/70' : 'border-outline-variant/60'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -1025,7 +1011,7 @@ export function PracticePage() {
                         {metronomeOn && (
                           <span
                             aria-live="polite"
-                            className="font-mono text-mono-md text-tertiary tabular-nums"
+                            className="font-mono text-mono-md text-secondary tabular-nums"
                           >
                             Tempo {activeBeat || 1}/4
                           </span>
@@ -1041,7 +1027,7 @@ export function PracticePage() {
                         type="button"
                         onClick={() => changeBpm(-2)}
                         aria-label="Diminuir andamento em 2 BPM"
-                        className="inline-flex items-center justify-center w-12 h-12 rounded-md bg-surface-container text-on-surface border border-outline-variant hover:border-primary font-headline text-headline-sm"
+                        className="voicers-btn-secondary inline-flex items-center justify-center w-12 h-12 rounded-xl text-on-surface font-headline text-headline-sm"
                       >
                         −
                       </button>
@@ -1066,48 +1052,58 @@ export function PracticePage() {
                         type="button"
                         onClick={() => changeBpm(2)}
                         aria-label="Aumentar andamento em 2 BPM"
-                        className="inline-flex items-center justify-center w-12 h-12 rounded-md bg-surface-container text-on-surface border border-outline-variant hover:border-primary font-headline text-headline-sm"
+                        className="voicers-btn-secondary inline-flex items-center justify-center w-12 h-12 rounded-xl text-on-surface font-headline text-headline-sm"
                       >
                         +
                       </button>
                     </div>
 
-                    <button
-                      type="button"
-                      aria-pressed={metronomeOn}
-                      onClick={handleToggleMetronome}
-                      className={
-                        metronomeOn
-                          ? 'inline-flex items-center justify-center gap-2 min-h-12 px-4 py-2 rounded-md bg-primary text-on-primary font-label text-label-md'
-                          : 'inline-flex items-center justify-center gap-2 min-h-12 px-4 py-2 rounded-md bg-surface-container text-on-surface border border-outline-variant hover:border-primary/60 font-label text-label-md'
-                      }
-                    >
-                      <Timer className="w-4 h-4" aria-hidden="true" />
-                      <span>
-                        {metronomeOn
-                          ? `Desligar metrônomo (${bpm} BPM)`
-                          : 'Ligar metrônomo'}
-                      </span>
-                    </button>
+                    <div className="flex items-center justify-between gap-3 pt-2 border-t border-outline-variant/40">
+                      <div className="flex flex-col">
+                        <span className="font-label text-label-md text-on-surface">
+                          {metronomeOn
+                            ? `Metrônomo ligado (${bpm} BPM)`
+                            : 'Ligar metrônomo'}
+                        </span>
+                        <span className="font-body text-label-sm text-on-surface-variant">
+                          Clique de guia rítmica 4/4
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={metronomeOn}
+                        aria-label={
+                          metronomeOn ? 'Desligar metrônomo' : 'Ligar metrônomo'
+                        }
+                        data-checked={metronomeOn ? 'true' : 'false'}
+                        onClick={handleToggleMetronome}
+                        className="voicers-switch"
+                      >
+                        <span className="voicers-switch__knob">
+                          <Timer className="w-3.5 h-3.5" aria-hidden="true" />
+                        </span>
+                      </button>
+                    </div>
                   </section>
                 </div>
               </div>
 
               {/* Coluna da Letra */}
               <section
-                data-motion="item"
                 aria-labelledby="lyrics-heading"
-                className="lg:col-span-7 bg-surface-container-low rounded-xl p-5 lg:p-7 border border-outline-variant/50 vozes-card flex flex-col gap-5"
+                className="lg:col-span-7 bg-surface-container-low/95 rounded-2xl p-5 lg:p-7 border border-outline-variant/60 vozes-card flex flex-col gap-5"
               >
                 <div className="flex items-center justify-between gap-2 pb-2 border-b border-outline-variant/40">
                   <h2
                     id="lyrics-heading"
-                    className="font-headline text-headline-sm text-on-surface"
+                    className="font-headline text-headline-sm text-on-surface tracking-wide"
                   >
                     Letra da música
                   </h2>
                   {semitones !== 0 && transposedKeyLabel && (
-                    <span className="font-mono text-label-sm px-2.5 py-0.5 rounded-md bg-secondary-container text-on-secondary-container">
+                    <span className="font-mono text-label-sm text-primary">
                       Tom atual: {transposedKeyLabel}
                     </span>
                   )}
@@ -1126,7 +1122,7 @@ export function PracticePage() {
                           key={index}
                           className={
                             isChorus
-                              ? 'p-4 rounded-lg bg-surface-container border-l-4 border-l-primary border border-outline-variant/40'
+                              ? 'p-4 rounded-xl bg-surface-container border-l-4 border-l-[#FF5722] border border-outline-variant/40'
                               : ''
                           }
                         >

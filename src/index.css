@@ -2,121 +2,131 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================================================
-   Tokens semânticos Vozes — Tema Claro (padrão quando OS preferir claro)
+   Tokens semânticos Voicers — Modo Claro (#F8F9FA / #FFFFFF)
    ============================================================================ */
 :root {
   color-scheme: light;
 
-  --vozes-primary: #5B2CC9;
+  --voicers-blue: #1D63FF;
+  --voicers-orange: #FF5722;
+  --voicers-amber: #FF9100;
+  --voicers-brand-gradient: linear-gradient(135deg, #1D63FF 0%, #FF5722 55%, #FF9100 100%);
+
+  --vozes-primary: #1D63FF;
   --vozes-on-primary: #FFFFFF;
-  --vozes-primary-container: #451CA8;
+  --vozes-primary-container: #1449C7;
   --vozes-on-primary-container: #FFFFFF;
 
-  --vozes-secondary: #5B2CC9;
+  --vozes-secondary: #FF5722;
   --vozes-on-secondary: #FFFFFF;
-  --vozes-secondary-container: #E6DCFF;
-  --vozes-on-secondary-container: #2B1266;
+  --vozes-secondary-container: #E7EEFF;
+  --vozes-on-secondary-container: #123794;
 
-  --vozes-tertiary: #B45309;
+  --vozes-tertiary: #D96B00;
   --vozes-on-tertiary: #FFFFFF;
-  --vozes-tertiary-container: #FDE6CC;
-  --vozes-on-tertiary-container: #451E00;
+  --vozes-tertiary-container: #FFF0DB;
+  --vozes-on-tertiary-container: #663000;
 
-  --vozes-electric: #2563EB;
-  --vozes-lilac: #7C4DFF;
+  --vozes-electric: #1D63FF;
+  --vozes-lilac: #FF5722;
 
   --vozes-success: #0F766E;
   --vozes-on-success: #FFFFFF;
-  --vozes-warning: #B45309;
+  --vozes-warning: #C25E00;
   --vozes-on-warning: #FFFFFF;
-  --vozes-error: #B3261E;
+  --vozes-error: #C62828;
   --vozes-on-error: #FFFFFF;
   --vozes-error-container: #FEE4E2;
-  --vozes-on-error-container: #7A1B14;
+  --vozes-on-error-container: #7F1D1D;
 
-  --vozes-background: #F7F5FC;
-  --vozes-on-background: #191524;
-  --vozes-surface: #F7F5FC;
-  --vozes-surface-dim: #EFEBF8;
+  --vozes-background: #F8F9FA;
+  --vozes-on-background: #111318;
+  --vozes-surface: #F8F9FA;
+  --vozes-surface-dim: #EEF1F6;
   --vozes-surface-bright: #FFFFFF;
   --vozes-surface-container-lowest: #FFFFFF;
-  --vozes-surface-container-low: #F1ECF9;
-  --vozes-surface-container: #EAE3F6;
-  --vozes-surface-container-high: #E2D9F0;
-  --vozes-surface-container-highest: #D7CCE9;
-  --vozes-on-surface: #191524;
-  --vozes-surface-variant: #E2D9F0;
-  --vozes-on-surface-variant: #4B435E;
-  --vozes-outline: #625978;
-  --vozes-outline-variant: #C6BADC;
+  --vozes-surface-container-low: #FFFFFF;
+  --vozes-surface-container: #EFF2F7;
+  --vozes-surface-container-high: #E5EAF2;
+  --vozes-surface-container-highest: #DAE1EC;
+  --vozes-on-surface: #111318;
+  --vozes-surface-variant: #E5EAF2;
+  --vozes-on-surface-variant: #444C5C;
+  --vozes-outline: #5E6678;
+  --vozes-outline-variant: #D3DAE6;
 
-  --vozes-inverse-surface: #201C2B;
-  --vozes-inverse-on-surface: #F4F0FA;
-  --vozes-inverse-primary: #D0BCFF;
+  --vozes-inverse-surface: #1A1C22;
+  --vozes-inverse-on-surface: #F8F9FA;
+  --vozes-inverse-primary: #6695FF;
 
-  --vozes-glow-primary: rgba(91, 44, 201, 0.14);
-  --vozes-glow-electric: rgba(37, 99, 235, 0.1);
-  --vozes-card-shadow: 0 10px 30px -14px rgba(34, 20, 74, 0.14), 0 2px 8px -2px rgba(34, 20, 74, 0.06);
-  --vozes-player-shadow: 0 18px 42px -18px rgba(72, 34, 168, 0.24), 0 4px 14px -4px rgba(37, 99, 235, 0.12);
+  --vozes-glow-primary: rgba(29, 99, 255, 0.14);
+  --vozes-glow-electric: rgba(255, 87, 34, 0.12);
+  --vozes-card-shadow: 0 10px 28px -12px rgba(17, 19, 24, 0.1), 0 2px 8px -2px rgba(29, 99, 255, 0.06);
+  --vozes-player-shadow: 0 18px 42px -16px rgba(29, 99, 255, 0.2), 0 6px 18px -6px rgba(255, 87, 34, 0.14);
 }
 
 /* ============================================================================
-   Tokens semânticos Vozes — Tema Escuro (base grafite-violeta #15121B)
+   Tokens semânticos Voicers — Modo Escuro (#121316 / #1A1C22)
    ============================================================================ */
 .dark {
   color-scheme: dark;
 
-  --vozes-primary: #D0BCFF;
-  --vozes-on-primary: #340080;
-  --vozes-primary-container: #A078FF;
-  --vozes-on-primary-container: #14003B;
+  --voicers-blue: #1D63FF;
+  --voicers-orange: #FF5722;
+  --voicers-amber: #FF9100;
+  --voicers-brand-gradient: linear-gradient(135deg, #1D63FF 0%, #FF5722 55%, #FF9100 100%);
 
-  --vozes-secondary: #D0BCFF;
-  --vozes-on-secondary: #372464;
-  --vozes-secondary-container: #4E3B7B;
-  --vozes-on-secondary-container: #E9DDFF;
+  --vozes-primary: #4D88FF;
+  --vozes-on-primary: #FFFFFF;
+  --vozes-primary-container: #1D63FF;
+  --vozes-on-primary-container: #FFFFFF;
 
-  --vozes-tertiary: #FFB869;
-  --vozes-on-tertiary: #482900;
-  --vozes-tertiary-container: #CA801E;
-  --vozes-on-tertiary-container: #190B00;
+  --vozes-secondary: #FF6E40;
+  --vozes-on-secondary: #FFFFFF;
+  --vozes-secondary-container: #1D2B4D;
+  --vozes-on-secondary-container: #DCE8FF;
 
-  --vozes-electric: #7BA4FF;
-  --vozes-lilac: #C2A4FF;
+  --vozes-tertiary: #FF9100;
+  --vozes-on-tertiary: #1A1000;
+  --vozes-tertiary-container: #3D2400;
+  --vozes-on-tertiary-container: #FFD199;
 
-  --vozes-success: #6EE7B7;
+  --vozes-electric: #1D63FF;
+  --vozes-lilac: #FF5722;
+
+  --vozes-success: #34D399;
   --vozes-on-success: #022C22;
-  --vozes-warning: #FCD34D;
-  --vozes-on-warning: #422006;
-  --vozes-error: #FFB4AB;
-  --vozes-on-error: #690005;
-  --vozes-error-container: #93000A;
-  --vozes-on-error-container: #FFDAD6;
+  --vozes-warning: #FFB74D;
+  --vozes-on-warning: #381E00;
+  --vozes-error: #FF8A80;
+  --vozes-on-error: #5F0005;
+  --vozes-error-container: #7F1D1D;
+  --vozes-on-error-container: #FEE4E2;
 
-  --vozes-background: #15121B;
-  --vozes-on-background: #ECE6F4;
-  --vozes-surface: #15121B;
-  --vozes-surface-dim: #110E17;
-  --vozes-surface-bright: #3B3742;
-  --vozes-surface-container-lowest: #0F0D15;
-  --vozes-surface-container-low: #1D1925;
-  --vozes-surface-container: #231E2D;
-  --vozes-surface-container-high: #2D2738;
-  --vozes-surface-container-highest: #383244;
-  --vozes-on-surface: #ECE6F4;
-  --vozes-surface-variant: #494454;
-  --vozes-on-surface-variant: #CEC6DA;
-  --vozes-outline: #9F97AD;
-  --vozes-outline-variant: #4B4558;
+  --vozes-background: #121316;
+  --vozes-on-background: #F4F6FA;
+  --vozes-surface: #121316;
+  --vozes-surface-dim: #0D0E11;
+  --vozes-surface-bright: #2B2F3B;
+  --vozes-surface-container-lowest: #16181D;
+  --vozes-surface-container-low: #1A1C22;
+  --vozes-surface-container: #20232B;
+  --vozes-surface-container-high: #282C36;
+  --vozes-surface-container-highest: #323744;
+  --vozes-on-surface: #F4F6FA;
+  --vozes-surface-variant: #2D323E;
+  --vozes-on-surface-variant: #BAC1CF;
+  --vozes-outline: #8D96A8;
+  --vozes-outline-variant: #2F3441;
 
-  --vozes-inverse-surface: #E7E0ED;
-  --vozes-inverse-on-surface: #322F39;
-  --vozes-inverse-primary: #6D3BD7;
+  --vozes-inverse-surface: #F8F9FA;
+  --vozes-inverse-on-surface: #121316;
+  --vozes-inverse-primary: #1D63FF;
 
-  --vozes-glow-primary: rgba(160, 120, 255, 0.2);
-  --vozes-glow-electric: rgba(123, 164, 255, 0.14);
-  --vozes-card-shadow: 0 14px 36px -18px rgba(0, 0, 0, 0.65), 0 1px 0 0 rgba(208, 188, 255, 0.05) inset;
-  --vozes-player-shadow: 0 20px 46px -18px rgba(0, 0, 0, 0.72), 0 0 36px -14px rgba(160, 120, 255, 0.25);
+  --vozes-glow-primary: rgba(29, 99, 255, 0.2);
+  --vozes-glow-electric: rgba(255, 87, 34, 0.16);
+  --vozes-card-shadow: 0 16px 38px -18px rgba(0, 0, 0, 0.72), 0 1px 0 0 rgba(255, 255, 255, 0.04) inset;
+  --vozes-player-shadow: 0 20px 46px -18px rgba(0, 0, 0, 0.78), 0 0 34px -14px rgba(29, 99, 255, 0.3);
 }
 
 @theme inline {
@@ -148,6 +158,7 @@
   --color-surface-dim: var(--vozes-surface-dim);
   --color-surface-bright: var(--vozes-surface-bright);
   --color-surface-container-lowest: var(--vozes-surface-container-lowest);
+  --vozes-surface-container-low: var(--vozes-surface-container-low);
   --color-surface-container-low: var(--vozes-surface-container-low);
   --color-surface-container: var(--vozes-surface-container);
   --color-surface-container-high: var(--vozes-surface-container-high);
@@ -166,51 +177,51 @@
   --radius-lg: 16px;
   --radius-xl: 24px;
 
-  --font-display: "Alata", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-headline: "Alata", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-title: "Instrument Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-body: "Instrument Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-label: "Instrument Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Anton", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-headline: "Anton", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-title: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-label: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --text-display-lg: 2.5rem;
-  --text-display-lg--line-height: 3rem;
-  --text-display-lg--letter-spacing: -0.5px;
+  --text-display-lg: 2.65rem;
+  --text-display-lg--line-height: 3.1rem;
+  --text-display-lg--letter-spacing: 0.01em;
 
-  --text-display-lg-mobile: 1.75rem;
-  --text-display-lg-mobile--line-height: 2.25rem;
-  --text-display-lg-mobile--letter-spacing: -0.25px;
+  --text-display-lg-mobile: 1.95rem;
+  --text-display-lg-mobile--line-height: 2.35rem;
+  --text-display-lg-mobile--letter-spacing: 0.01em;
 
   --text-headline-lg: 2rem;
-  --text-headline-lg--line-height: 2.5rem;
-  --text-headline-lg--letter-spacing: -0.25px;
+  --text-headline-lg--line-height: 2.4rem;
+  --text-headline-lg--letter-spacing: 0.01em;
 
-  --text-headline-md: 1.5rem;
-  --text-headline-md--line-height: 2rem;
+  --text-headline-md: 1.55rem;
+  --text-headline-md--line-height: 1.95rem;
 
   --text-headline-sm: 1.25rem;
-  --text-headline-sm--line-height: 1.75rem;
+  --text-headline-sm--line-height: 1.65rem;
 
   --text-title-lg: 1.125rem;
-  --text-title-lg--line-height: 1.625rem;
+  --text-title-lg--line-height: 1.6rem;
   --text-title-lg--font-weight: 600;
 
   --text-title-md: 1rem;
-  --text-title-md--line-height: 1.5rem;
+  --text-title-md--line-height: 1.45rem;
   --text-title-md--font-weight: 600;
 
   --text-body-lg: 1rem;
-  --text-body-lg--line-height: 1.625rem;
+  --text-body-lg--line-height: 1.65rem;
 
   --text-body-md: 0.875rem;
-  --text-body-md--line-height: 1.375rem;
+  --text-body-md--line-height: 1.45rem;
 
   --text-label-lg: 0.9375rem;
   --text-label-lg--line-height: 1.25rem;
   --text-label-lg--font-weight: 600;
 
   --text-label-md: 0.8125rem;
-  --text-label-md--line-height: 1.125rem;
+  --text-label-md--line-height: 1.15rem;
   --text-label-md--font-weight: 500;
 
   --text-label-sm: 0.75rem;
@@ -241,7 +252,7 @@
   input,
   textarea,
   select {
-    transition-duration: 140ms;
+    transition-duration: 160ms;
     transition-timing-function: ease-out;
   }
 
@@ -250,21 +261,23 @@
   input:focus-visible,
   textarea:focus-visible,
   select:focus-visible {
-    outline: 2px solid var(--vozes-primary);
+    outline: 2px solid #1D63FF;
     outline-offset: 2px;
   }
 }
 
-/* Superfícies e atmosfera sonora */
+/* ============================================================================
+   Superfícies, Gradientes e Botões com Presença (Voicers)
+   ============================================================================ */
 .vozes-ambient-canvas {
   background-image:
-    radial-gradient(64rem 34rem at 12% -6%, var(--vozes-glow-primary), transparent 62%),
-    radial-gradient(52rem 30rem at 92% 6%, var(--vozes-glow-electric), transparent 60%);
+    radial-gradient(62rem 34rem at 8% -4%, var(--vozes-glow-primary), transparent 62%),
+    radial-gradient(50rem 30rem at 94% 8%, var(--vozes-glow-electric), transparent 60%);
 }
 
 .vozes-card {
   box-shadow: var(--vozes-card-shadow);
-  transition: transform 160ms ease-out, border-color 160ms ease-out, background-color 160ms ease-out, box-shadow 160ms ease-out;
+  transition: transform 180ms ease-out, border-color 180ms ease-out, background-color 180ms ease-out, box-shadow 180ms ease-out;
 }
 
 .vozes-card-interactive:hover {
@@ -272,18 +285,323 @@
 }
 
 .vozes-card-interactive:active {
-  transform: translateY(0) scale(0.995);
+  transform: translateY(1px) scale(0.995);
 }
 
 .vozes-player-card {
   box-shadow: var(--vozes-player-shadow);
   background-image:
-    radial-gradient(28rem 16rem at 100% 0%, var(--vozes-glow-electric), transparent 68%),
-    radial-gradient(26rem 14rem at 0% 100%, var(--vozes-glow-primary), transparent 70%);
+    radial-gradient(30rem 18rem at 100% 0%, var(--vozes-glow-electric), transparent 68%),
+    radial-gradient(28rem 16rem at 0% 100%, var(--vozes-glow-primary), transparent 70%);
+}
+
+/* Botões com gradiente suave e sombra colorida (sem botões "secos") */
+.voicers-btn-primary {
+  background-image: linear-gradient(135deg, #1D63FF 0%, #E64A19 72%, #FF9100 100%);
+  background-size: 135% 135%;
+  background-position: 0% 50%;
+  color: #FFFFFF;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 10px 26px -8px rgba(29, 99, 255, 0.5), 0 6px 16px -6px rgba(255, 87, 34, 0.35);
+  transition: transform 160ms ease, box-shadow 180ms ease, background-position 260ms ease, filter 160ms ease;
+}
+
+.voicers-btn-primary:hover:not(:disabled) {
+  background-position: 100% 50%;
+  box-shadow: 0 14px 30px -8px rgba(255, 87, 34, 0.52), 0 6px 18px -4px rgba(29, 99, 255, 0.42);
+  transform: translateY(-1px);
+}
+
+.voicers-btn-primary:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 6px 16px -6px rgba(29, 99, 255, 0.45);
+}
+
+.voicers-btn-secondary {
+  background-image: linear-gradient(135deg, rgba(29, 99, 255, 0.14) 0%, rgba(255, 87, 34, 0.12) 100%);
+  border: 1px solid rgba(29, 99, 255, 0.35);
+  box-shadow: 0 6px 18px -10px rgba(29, 99, 255, 0.35);
+  transition: transform 160ms ease, box-shadow 180ms ease, background-image 180ms ease, border-color 180ms ease, color 160ms ease;
+}
+
+.voicers-btn-secondary:hover:not(:disabled) {
+  background-image: linear-gradient(135deg, #1D63FF 0%, #FF5722 100%);
+  border-color: transparent;
+  color: #FFFFFF;
+  box-shadow: 0 10px 24px -8px rgba(29, 99, 255, 0.45);
+  transform: translateY(-1px);
+}
+
+.voicers-btn-secondary:active:not(:disabled) {
+  transform: translateY(2px);
 }
 
 .vozes-cta-glow {
-  box-shadow: 0 10px 28px -10px var(--vozes-glow-primary), 0 4px 12px -4px var(--vozes-glow-electric);
+  box-shadow: 0 10px 26px -8px rgba(29, 99, 255, 0.45), 0 4px 12px -4px rgba(255, 87, 34, 0.3);
+}
+
+.voicers-gradient-text {
+  background-image: linear-gradient(135deg, #1D63FF 0%, #FF5722 58%, #FF9100 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ============================================================================
+   Background SVG animado nas páginas internas
+   ============================================================================ */
+@keyframes voicersWaveDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-18px, 6px, 0);
+  }
+}
+
+.voicers-bg-animate {
+  animation: voicersWaveDrift 18s ease-in-out infinite;
+}
+
+/* ============================================================================
+   1. Cards 3D interativos estilo "livro que abre" (.voicers-book)
+   Isolado exclusivamente em .voicers-book para não afetar outros textos
+   ============================================================================ */
+.voicers-book {
+  position: relative;
+  width: 100%;
+  min-height: 245px;
+  border-radius: 16px;
+  perspective: 1400px;
+  cursor: pointer;
+}
+
+.voicers-book-inner {
+  position: relative;
+  width: 100%;
+  min-height: 245px;
+  border-radius: 16px;
+  background-color: var(--vozes-surface-container-low);
+  border: 1px solid var(--vozes-outline-variant);
+  box-shadow: var(--vozes-card-shadow);
+  padding: 24px 22px 22px 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.voicers-book-cover {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  transform-origin: 0% 50%;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+  backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 24px;
+  color: #FFFFFF;
+  box-shadow: 0 14px 32px -12px rgba(17, 19, 24, 0.45);
+  z-index: 2;
+}
+
+.voicers-book:hover .voicers-book-cover,
+.voicers-book:focus-within .voicers-book-cover,
+.voicers-book[data-open="true"] .voicers-book-cover {
+  transform: rotateY(-80deg);
+  box-shadow: 12px 16px 32px -14px rgba(0, 0, 0, 0.5);
+}
+
+/* ============================================================================
+   2. Loading (.voicers-loader): 5 barras de equalizador + bolinha quicando
+   ============================================================================ */
+.voicers-loader {
+  position: relative;
+  width: 68px;
+  height: 54px;
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  padding-top: 16px;
+  flex-shrink: 0;
+}
+
+.voicers-loader__bar {
+  width: 8px;
+  height: 30px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #FF9100 0%, #FF5722 100%);
+  transform-origin: center bottom;
+  animation: voicersBarUp 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.voicers-loader__bar:nth-child(1) { animation-delay: 0s; height: 18px; }
+.voicers-loader__bar:nth-child(2) { animation-delay: 0.14s; height: 28px; }
+.voicers-loader__bar:nth-child(3) { animation-delay: 0.28s; height: 34px; }
+.voicers-loader__bar:nth-child(4) { animation-delay: 0.42s; height: 24px; }
+.voicers-loader__bar:nth-child(5) { animation-delay: 0.56s; height: 20px; }
+
+.voicers-loader__ball {
+  position: absolute;
+  top: 2px;
+  left: 6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background-color: #1D63FF;
+  box-shadow: 0 0 10px rgba(29, 99, 255, 0.7);
+  animation: voicersBallBounce 1.2s ease-in-out infinite;
+}
+
+@keyframes voicersBarUp {
+  0%, 100% {
+    transform: scaleY(0.35);
+    opacity: 0.78;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes voicersBallBounce {
+  0% {
+    transform: translate(0px, 8px);
+  }
+  25% {
+    transform: translate(14px, 0px);
+  }
+  50% {
+    transform: translate(28px, 6px);
+  }
+  75% {
+    transform: translate(42px, 0px);
+  }
+  100% {
+    transform: translate(0px, 8px);
+  }
+}
+
+/* ============================================================================
+   3. Busca na Biblioteca (.voicers-search-input)
+   ============================================================================ */
+.voicers-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.voicers-search-input {
+  width: 100%;
+  min-height: 48px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid var(--vozes-outline-variant);
+  border-radius: 0;
+  padding: 12px 44px 12px 42px;
+  color: var(--vozes-on-surface);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  outline: none;
+}
+
+.voicers-search-input::placeholder {
+  color: var(--vozes-outline);
+}
+
+.voicers-search-input:focus-visible {
+  outline: none;
+}
+
+.voicers-search-underline {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2.5px;
+  width: 0%;
+  background: linear-gradient(90deg, #FF5722 0%, #FF9100 50%, #1D63FF 100%);
+  transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  border-radius: 2px;
+}
+
+.voicers-search-wrap:focus-within .voicers-search-underline {
+  width: 100%;
+}
+
+/* ============================================================================
+   4. Switch do Metrônomo (.voicers-switch)
+   ============================================================================ */
+.voicers-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 62px;
+  height: 34px;
+  padding: 4px;
+  border-radius: 10px;
+  background-color: var(--vozes-surface-container-highest);
+  border: 1px solid var(--vozes-outline-variant);
+  cursor: pointer;
+  transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+  flex-shrink: 0;
+}
+
+.voicers-switch[data-checked="true"] {
+  background: linear-gradient(135deg, #FF5722 0%, #FF9100 100%);
+  border-color: transparent;
+  box-shadow: 0 6px 18px -4px rgba(255, 87, 34, 0.55);
+}
+
+.voicers-switch__knob {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background-color: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #1D63FF;
+  transform: translateX(0px) rotate(0deg);
+  transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1), color 220ms ease;
+}
+
+.voicers-switch[data-checked="true"] .voicers-switch__knob {
+  transform: translateX(28px) rotate(270deg);
+  color: #FF5722;
+}
+
+/* ============================================================================
+   5. Botões de Seleção (.voicers-pill-btn)
+   ============================================================================ */
+.voicers-pill-btn {
+  border-radius: 50px;
+  letter-spacing: 0.01em;
+  transition: letter-spacing 200ms ease, transform 130ms ease, background 200ms ease, color 160ms ease, box-shadow 200ms ease, border-color 180ms ease;
+}
+
+.voicers-pill-btn:hover:not(:disabled) {
+  letter-spacing: 2.5px;
+  background-image: linear-gradient(135deg, #1D63FF 0%, #FF5722 100%);
+  border-color: transparent;
+  color: #FFFFFF;
+  box-shadow: 0 8px 20px -6px rgba(29, 99, 255, 0.5);
+}
+
+.voicers-pill-btn:active:not(:disabled) {
+  transform: translateY(4px);
+}
+
+.voicers-pill-btn[data-active="true"] {
+  background-image: linear-gradient(135deg, #1D63FF 0%, #FF5722 100%);
+  border-color: transparent;
+  color: #FFFFFF;
+  box-shadow: 0 8px 20px -6px rgba(29, 99, 255, 0.48);
 }
 
 @keyframes vozes-fade-up {
@@ -312,7 +630,19 @@
   }
 
   .vozes-card-interactive:hover,
-  .vozes-card-interactive:active {
+  .vozes-card-interactive:active,
+  .voicers-btn-primary:hover,
+  .voicers-btn-primary:active,
+  .voicers-btn-secondary:hover,
+  .voicers-btn-secondary:active,
+  .voicers-pill-btn:hover,
+  .voicers-pill-btn:active,
+  .voicers-bg-animate {
     transform: none !important;
+    animation: none !important;
+  }
+
+  .voicers-pill-btn:hover:not(:disabled) {
+    letter-spacing: 0.01em !important;
   }
 }

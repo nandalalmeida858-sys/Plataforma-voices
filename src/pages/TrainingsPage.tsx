@@ -11,7 +11,6 @@ import {
 } from 'lucide-react';
 import { AppShell } from '../components/AppShell';
 import { MetronomeEngine, ReferenceTonePlayer } from '../lib/audioEngine';
-import { useVozesEntrance } from '../lib/useVozesMotion';
 
 interface ReferenceNote {
   id: string;
@@ -51,9 +50,6 @@ const WARMUP_STEPS = [
 ];
 
 export function TrainingsPage() {
-  const mainRef = useRef<HTMLElement | null>(null);
-  useVozesEntrance(mainRef, []);
-
   // 1. Percepção de notas
   const tonePlayerRef = useRef<ReferenceTonePlayer | null>(null);
   const [selectedNote, setSelectedNote] = useState<ReferenceNote>(
@@ -126,12 +122,9 @@ export function TrainingsPage() {
 
   return (
     <AppShell activeNav="treinos">
-      <main
-        ref={mainRef}
-        className="w-full max-w-6xl mx-auto px-5 lg:px-8 py-5 lg:py-8 flex flex-col gap-6"
-      >
-        <section data-motion="hero" className="flex flex-col gap-1.5">
-          <h1 className="font-display text-display-lg-mobile lg:text-display-lg text-on-surface">
+      <main className="w-full max-w-6xl mx-auto px-5 lg:px-8 py-6 lg:py-8 flex flex-col gap-6">
+        <section className="flex flex-col gap-1.5">
+          <h1 className="font-display text-display-lg-mobile lg:text-display-lg text-on-surface tracking-wide">
             Treinos vocais
           </h1>
           <p className="font-body text-body-lg text-on-surface-variant max-w-prose">
@@ -143,14 +136,13 @@ export function TrainingsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
           {/* Cartão 1: Afinação */}
           <article
-            data-motion="item"
-            className={`h-full bg-surface-container-low rounded-xl p-5 border flex flex-col justify-between gap-5 vozes-card ${
-              notePlaying ? 'border-primary/70 vozes-player-card' : 'border-outline-variant/50'
+            className={`h-full bg-surface-container-low/95 rounded-2xl p-5 border flex flex-col justify-between gap-5 vozes-card ${
+              notePlaying ? 'border-primary/70 vozes-player-card' : 'border-outline-variant/60'
             }`}
           >
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-label text-label-md px-3 py-1 rounded-md bg-secondary-container text-on-secondary-container">
+                <span className="font-label text-label-md text-primary">
                   Afinação
                 </span>
                 <span className="font-mono text-label-sm text-on-surface-variant">
@@ -158,7 +150,7 @@ export function TrainingsPage() {
                 </span>
               </div>
 
-              <h2 className="font-headline text-headline-sm text-on-surface">
+              <h2 className="font-headline text-headline-sm text-on-surface tracking-wide">
                 Percepção de notas
               </h2>
 
@@ -167,7 +159,7 @@ export function TrainingsPage() {
               </p>
 
               <div
-                className="grid grid-cols-3 gap-1.5"
+                className="grid grid-cols-3 gap-2"
                 role="group"
                 aria-label="Notas de referência"
               >
@@ -178,12 +170,9 @@ export function TrainingsPage() {
                       key={note.id}
                       type="button"
                       aria-pressed={selected}
+                      data-active={selected ? 'true' : 'false'}
                       onClick={() => handleSelectNote(note)}
-                      className={
-                        selected
-                          ? 'min-h-10 px-2 py-1.5 rounded-md bg-primary text-on-primary font-label text-label-sm shadow-sm'
-                          : 'min-h-10 px-2 py-1.5 rounded-md bg-surface-container text-on-surface hover:border-primary/60 border border-outline-variant/60 font-label text-label-sm'
-                      }
+                      className="voicers-pill-btn min-h-10 px-2 py-1.5 bg-surface-container text-on-surface border border-outline-variant/70 font-label text-label-sm"
                     >
                       {note.shortLabel}
                     </button>
@@ -194,7 +183,7 @@ export function TrainingsPage() {
               {notePlaying && (
                 <div
                   role="status"
-                  className="rounded-md bg-surface-container p-3 border border-primary/50 flex items-start gap-2.5 animate-vozes-enter"
+                  className="rounded-xl bg-surface-container p-3 border border-primary/50 flex items-start gap-2.5 animate-vozes-enter"
                 >
                   <Volume2
                     className="w-4 h-4 text-primary shrink-0 mt-0.5"
@@ -215,7 +204,7 @@ export function TrainingsPage() {
             <button
               type="button"
               onClick={handleToggleNote}
-              className="inline-flex items-center justify-center gap-2 min-h-12 w-full px-5 py-3 rounded-md bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container font-label text-label-lg"
+              className="voicers-btn-primary inline-flex items-center justify-center gap-2 min-h-12 w-full px-5 py-3 rounded-xl font-label text-label-lg"
             >
               {notePlaying ? (
                 <>
@@ -233,14 +222,13 @@ export function TrainingsPage() {
 
           {/* Cartão 2: Ritmo e tempo */}
           <article
-            data-motion="item"
-            className={`h-full bg-surface-container-low rounded-xl p-5 border flex flex-col justify-between gap-5 vozes-card ${
-              pulseRunning ? 'border-primary/70 vozes-player-card' : 'border-outline-variant/50'
+            className={`h-full bg-surface-container-low/95 rounded-2xl p-5 border flex flex-col justify-between gap-5 vozes-card ${
+              pulseRunning ? 'border-secondary/70 vozes-player-card' : 'border-outline-variant/60'
             }`}
           >
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-label text-label-md px-3 py-1 rounded-md bg-secondary-container text-on-secondary-container">
+                <span className="font-label text-label-md text-secondary">
                   Ritmo e tempo
                 </span>
                 <span className="font-mono text-label-sm text-on-surface-variant">
@@ -248,7 +236,7 @@ export function TrainingsPage() {
                 </span>
               </div>
 
-              <h2 className="font-headline text-headline-sm text-on-surface">
+              <h2 className="font-headline text-headline-sm text-on-surface tracking-wide">
                 Pulso com metrônomo
               </h2>
 
@@ -264,12 +252,9 @@ export function TrainingsPage() {
                       key={val}
                       type="button"
                       aria-pressed={active}
+                      data-active={active ? 'true' : 'false'}
                       onClick={() => setTrainingBpm(val)}
-                      className={
-                        active
-                          ? 'min-h-9 px-3 py-1 rounded-md bg-primary text-on-primary font-mono text-label-sm tabular-nums shadow-sm'
-                          : 'min-h-9 px-3 py-1 rounded-md bg-surface-container text-on-surface border border-outline-variant/60 hover:border-primary font-mono text-label-sm tabular-nums'
-                      }
+                      className="voicers-pill-btn min-h-9 px-3.5 py-1 bg-surface-container text-on-surface border border-outline-variant/70 font-mono text-label-sm tabular-nums"
                     >
                       {val} BPM
                     </button>
@@ -284,7 +269,7 @@ export function TrainingsPage() {
                     setTrainingBpm((prev) => Math.max(40, prev - 2))
                   }
                   aria-label="Diminuir BPM"
-                  className="w-11 h-11 rounded-md bg-surface-container text-on-surface border border-outline-variant hover:border-primary font-headline text-headline-sm"
+                  className="voicers-btn-secondary w-11 h-11 rounded-xl text-on-surface font-headline text-headline-sm"
                 >
                   −
                 </button>
@@ -293,7 +278,7 @@ export function TrainingsPage() {
                     {trainingBpm} BPM
                   </span>
                   {pulseRunning && (
-                    <span className="font-mono text-label-sm text-tertiary tabular-nums">
+                    <span className="font-mono text-label-sm text-secondary tabular-nums">
                       Tempo {activeBeat || 1} de 4
                     </span>
                   )}
@@ -304,38 +289,52 @@ export function TrainingsPage() {
                     setTrainingBpm((prev) => Math.min(200, prev + 2))
                   }
                   aria-label="Aumentar BPM"
-                  className="w-11 h-11 rounded-md bg-surface-container text-on-surface border border-outline-variant hover:border-primary font-headline text-headline-sm"
+                  className="voicers-btn-secondary w-11 h-11 rounded-xl text-on-surface font-headline text-headline-sm"
                 >
                   +
                 </button>
               </div>
             </div>
 
-            <button
-              type="button"
-              aria-pressed={pulseRunning}
-              onClick={handleTogglePulse}
-              className="inline-flex items-center justify-center gap-2 min-h-12 w-full px-5 py-3 rounded-md bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container font-label text-label-lg"
-            >
-              <Timer className="w-5 h-5" aria-hidden="true" />
-              <span>
-                {pulseRunning
-                  ? `Parar pulso (${trainingBpm} BPM)`
-                  : `Iniciar pulso (${trainingBpm} BPM)`}
-              </span>
-            </button>
+            <div className="flex items-center justify-between gap-3 pt-3 border-t border-outline-variant/40">
+              <div className="flex flex-col">
+                <span className="font-label text-label-md text-on-surface">
+                  {pulseRunning
+                    ? `Pulso ativo (${trainingBpm} BPM)`
+                    : `Iniciar pulso (${trainingBpm} BPM)`}
+                </span>
+                <span className="font-body text-label-sm text-on-surface-variant">
+                  Alternar metrônomo
+                </span>
+              </div>
+
+              <button
+                type="button"
+                role="switch"
+                aria-checked={pulseRunning}
+                aria-label={
+                  pulseRunning ? 'Parar pulso' : 'Iniciar pulso com metrônomo'
+                }
+                data-checked={pulseRunning ? 'true' : 'false'}
+                onClick={handleTogglePulse}
+                className="voicers-switch"
+              >
+                <span className="voicers-switch__knob">
+                  <Timer className="w-3.5 h-3.5" aria-hidden="true" />
+                </span>
+              </button>
+            </div>
           </article>
 
           {/* Cartão 3: Cuidado vocal */}
           <article
-            data-motion="item"
-            className={`h-full bg-surface-container-low rounded-xl p-5 border flex flex-col justify-between gap-5 vozes-card ${
-              careActive ? 'border-tertiary/70' : 'border-outline-variant/50'
+            className={`h-full bg-surface-container-low/95 rounded-2xl p-5 border flex flex-col justify-between gap-5 vozes-card ${
+              careActive ? 'border-tertiary/70' : 'border-outline-variant/60'
             }`}
           >
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-label text-label-md px-3 py-1 rounded-md bg-tertiary-container text-on-tertiary-container">
+                <span className="font-label text-label-md text-tertiary">
                   Cuidado vocal
                 </span>
                 <span className="font-mono text-label-sm text-on-surface-variant">
@@ -343,7 +342,7 @@ export function TrainingsPage() {
                 </span>
               </div>
 
-              <h2 className="font-headline text-headline-sm text-on-surface">
+              <h2 className="font-headline text-headline-sm text-on-surface tracking-wide">
                 Aquecimento gentil
               </h2>
 
@@ -352,7 +351,7 @@ export function TrainingsPage() {
               </p>
 
               {careActive && (
-                <div className="rounded-md bg-surface-container p-3.5 border border-tertiary/50 flex flex-col gap-2 animate-vozes-enter">
+                <div className="rounded-xl bg-surface-container p-3.5 border border-tertiary/50 flex flex-col gap-2 animate-vozes-enter">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-label text-label-md text-tertiary">
                       Passo {careStepIndex + 1} de {WARMUP_STEPS.length}
@@ -378,7 +377,7 @@ export function TrainingsPage() {
                   setCareStepIndex(0);
                   setCareActive(true);
                 }}
-                className="inline-flex items-center justify-center gap-2 min-h-12 w-full px-5 py-3 rounded-md bg-secondary-container text-on-secondary-container hover:bg-primary hover:text-on-primary font-label text-label-lg"
+                className="voicers-btn-secondary inline-flex items-center justify-center gap-2 min-h-12 w-full px-5 py-3 rounded-xl text-on-surface font-label text-label-lg"
               >
                 <HeartHandshake className="w-5 h-5" aria-hidden="true" />
                 <span>Começar orientações</span>
@@ -392,7 +391,7 @@ export function TrainingsPage() {
                     setCareStepIndex((prev) => Math.max(0, prev - 1))
                   }
                   aria-label="Passo anterior"
-                  className="inline-flex items-center justify-center min-h-12 px-3 rounded-md bg-surface-container text-on-surface border border-outline-variant disabled:opacity-40"
+                  className="voicers-btn-secondary inline-flex items-center justify-center min-h-12 px-3 rounded-xl text-on-surface disabled:opacity-40"
                 >
                   <ChevronLeft className="w-5 h-5" aria-hidden="true" />
                 </button>
@@ -401,7 +400,7 @@ export function TrainingsPage() {
                   <button
                     type="button"
                     onClick={() => setCareStepIndex((prev) => prev + 1)}
-                    className="inline-flex items-center justify-center gap-1.5 min-h-12 flex-1 px-4 py-3 rounded-md bg-primary text-on-primary hover:bg-primary-container hover:text-on-primary-container font-label text-label-lg"
+                    className="voicers-btn-primary inline-flex items-center justify-center gap-1.5 min-h-12 flex-1 px-4 py-3 rounded-xl font-label text-label-lg"
                   >
                     <span>Próximo passo</span>
                     <ChevronRight className="w-5 h-5" aria-hidden="true" />
@@ -413,7 +412,7 @@ export function TrainingsPage() {
                       setCareActive(false);
                       setCareStepIndex(0);
                     }}
-                    className="inline-flex items-center justify-center gap-1.5 min-h-12 flex-1 px-4 py-3 rounded-md bg-secondary-container text-on-secondary-container hover:bg-primary hover:text-on-primary font-label text-label-lg"
+                    className="voicers-btn-secondary inline-flex items-center justify-center gap-1.5 min-h-12 flex-1 px-4 py-3 rounded-xl text-on-surface font-label text-label-lg"
                   >
                     <RotateCcw className="w-4 h-4" aria-hidden="true" />
                     <span>Concluir</span>
